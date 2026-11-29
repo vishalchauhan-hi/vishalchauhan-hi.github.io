@@ -7,7 +7,9 @@
   <title>Smart Pole Interaction Unit — Vishal Chauhan</title>
   <script>
     (function () {
-      document.documentElement.setAttribute('data-theme', 'light');
+      var t = 'light';
+      try { if (localStorage.getItem('theme') === 'dark') t = 'dark'; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
   <meta name="description" content="The Smart Pole Interaction Unit (SPIU), taken apart part by part, and how it was built: CAD, 3D print, technical drawing and model." />
@@ -160,6 +162,7 @@
         var current = document.documentElement.getAttribute('data-theme') || 'light';
         var next = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
       });
     })();
   </script>
