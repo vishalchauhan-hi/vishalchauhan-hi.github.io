@@ -1307,3 +1307,45 @@ body::after {
 .hero-text .affil a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 /* images keep their shape when width/height attributes are set (prevents layout jumps) */
 img { height: auto; }
+
+/* ==========================================================================
+   Clean layer (2026-11-29) — calmer, Apple-like: more white space, plain text,
+   one accent colour, nothing competing with the words. Delete this block to
+   go back to the previous look.
+   ========================================================================== */
+
+/* 1. Background: the contour map stays only behind the top of each page and
+      fades out; everything below is plain paper. */
+.has-terrain body::before {
+  bottom: auto; height: 1100px; opacity: .55;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.25) calc(50% - 460px), rgba(0,0,0,.25) calc(50% + 460px), #000 100%),
+                      linear-gradient(180deg, #000 0, #000 45%, transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.25) calc(50% - 460px), rgba(0,0,0,.25) calc(50% + 460px), #000 100%),
+                      linear-gradient(180deg, #000 0, #000 45%, transparent 100%);
+          mask-composite: intersect;
+}
+@media (max-width: 760px) { .has-terrain body::before { opacity: .4; } }
+
+/* 2. Hero: affiliations and research areas as plain lines of text. */
+.hero .affil a { background: none; padding: 0; border-radius: 0; color: var(--ink-soft); }
+.hero .affil a:hover { background: none; color: var(--accent); }
+.keyword-row { gap: 0; }
+.keyword-row li {
+  border: 0; background: none; padding: 0; border-radius: 0;
+  font-family: inherit; font-size: .86rem; letter-spacing: 0; color: var(--ink-faint);
+  box-shadow: none; transform: none;
+}
+.keyword-row li:hover { border: 0; background: none; box-shadow: none; transform: none; color: var(--ink-soft); }
+.keyword-row li:not(:last-child)::after { content: "·"; margin: 0 .55em; color: var(--ink-faint); }
+
+/* 3. Bold in running text is medium weight, so paragraphs read calmly. */
+p strong, li strong, span strong, td strong { font-weight: 500; }
+
+/* 4. Headings: larger, tighter, more air around each section; quieter labels
+      and a slimmer header bar. */
+section { padding: clamp(4rem, 9vw, 7rem) 0; border-top-color: transparent; }
+section h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); letter-spacing: -0.025em; line-height: 1.1; margin-bottom: .7em; }
+.section-eyebrow { font-family: inherit; font-size: .78rem; letter-spacing: .02em; text-transform: none; color: var(--ink-faint); font-weight: 500; }
+header.site { border-bottom-color: transparent; }
+header.site .container { padding-top: .7rem; padding-bottom: .7rem; }
