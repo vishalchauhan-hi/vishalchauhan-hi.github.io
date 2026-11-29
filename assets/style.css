@@ -1314,18 +1314,12 @@ img { height: auto; }
    go back to the previous look.
    ========================================================================== */
 
-/* 1. Background: the contour map stays only behind the top of each page and
-      fades out; everything below is plain paper. */
+/* 1. Background: soft colour glows across the whole page, no contour lines
+      (terrain.js draws glows only). Veiled behind the text column. */
 .has-terrain body::before {
-  bottom: auto; height: 1100px; opacity: .55;
-  -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.25) calc(50% - 460px), rgba(0,0,0,.25) calc(50% + 460px), #000 100%),
-                      linear-gradient(180deg, #000 0, #000 45%, transparent 100%);
-  -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.25) calc(50% - 460px), rgba(0,0,0,.25) calc(50% + 460px), #000 100%),
-                      linear-gradient(180deg, #000 0, #000 45%, transparent 100%);
-          mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.45) calc(50% - 460px), rgba(0,0,0,.45) calc(50% + 460px), #000 100%);
+          mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.45) calc(50% - 460px), rgba(0,0,0,.45) calc(50% + 460px), #000 100%);
 }
-@media (max-width: 760px) { .has-terrain body::before { opacity: .4; } }
 
 /* 2. Hero: affiliations and research areas as plain lines of text. */
 .hero .affil a { background: none; padding: 0; border-radius: 0; color: var(--ink-soft); }
