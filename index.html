@@ -5,12 +5,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vishal Chauhan — University of Tokyo</title>
-  <!-- Theme init: light by default; a visitor's night-mode choice is remembered
-       on every page (localStorage), applied before the page paints. -->
+  <!-- Theme init: every visit starts in light mode. A night-mode choice is kept
+       on every page during that visit (sessionStorage), applied before paint. -->
   <script>
     (function () {
       var t = 'light';
-      try { if (localStorage.getItem('theme') === 'dark') t = 'dark'; } catch (e) {}
+      try { if (sessionStorage.getItem('theme') === 'dark') t = 'dark'; } catch (e) {}
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -1729,7 +1729,7 @@
       setInterval(update, 60000);
     })();
     // Theme toggle (ball mode) — click flips light/dark for the current view.
-    // The choice is remembered across pages and visits.
+    // The choice is kept across pages for this visit; a new visit starts light.
     (function () {
       var btn = document.getElementById('themeToggle');
       if (!btn) return;
@@ -1737,7 +1737,7 @@
         var current = document.documentElement.getAttribute('data-theme') || 'light';
         var next = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch (e) {}
+        try { sessionStorage.setItem('theme', next); } catch (e) {}
       });
     })();
     // Hero cursor glow — a soft accent spotlight that follows the cursor
