@@ -7,11 +7,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{title}} — Vishal Chauhan</title>
 
+  <!-- Theme init: a visit starts in light mode. Once the visitor picks night
+       mode it applies to every page and every open tab (localStorage, shared
+       across tabs). After 30 minutes away it is a new visit and starts light. -->
   <script>
     (function () {
-      var t = 'light';
-      try { if (sessionStorage.getItem('theme') === 'dark') t = 'dark'; } catch (e) {}
+      var KEY = 'theme-visit', VISIT = 30 * 60 * 1000, t = 'light';
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (s && Date.now() - s.at < VISIT) { t = s.t; s.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(s)); }
+      } catch (e) {}
       document.documentElement.setAttribute('data-theme', t);
+      // another tab switched the theme: follow it straight away
+      window.addEventListener('storage', function (ev) {
+        if (ev.key !== KEY) return;
+        try { var n = JSON.parse(ev.newValue || 'null'); if (n && n.t) document.documentElement.setAttribute('data-theme', n.t); } catch (e) {}
+      });
     })();
   </script>
 
@@ -86,7 +97,7 @@
         var current = document.documentElement.getAttribute('data-theme') || 'light';
         var next = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
-        try { sessionStorage.setItem('theme', next); } catch (e) {}
+        try { localStorage.setItem('theme-visit', JSON.stringify({ t: next, at: Date.now() })); } catch (e) {}
       });
     })();
   </script>
