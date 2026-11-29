@@ -1314,18 +1314,12 @@ img { height: auto; }
    go back to the previous look.
    ========================================================================== */
 
-/* 1. Background: the contour map stays only behind the top of each page and
-      fades out; everything below is plain paper. */
+/* 1. Background: soft colour glows across the whole page, no contour lines
+      (terrain.js draws glows only). Veiled behind the text column. */
 .has-terrain body::before {
-  bottom: auto; height: 1100px; opacity: .55;
-  -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.25) calc(50% - 460px), rgba(0,0,0,.25) calc(50% + 460px), #000 100%),
-                      linear-gradient(180deg, #000 0, #000 45%, transparent 100%);
-  -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.25) calc(50% - 460px), rgba(0,0,0,.25) calc(50% + 460px), #000 100%),
-                      linear-gradient(180deg, #000 0, #000 45%, transparent 100%);
-          mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.45) calc(50% - 460px), rgba(0,0,0,.45) calc(50% + 460px), #000 100%);
+          mask-image: linear-gradient(90deg, #000 0, rgba(0,0,0,.45) calc(50% - 460px), rgba(0,0,0,.45) calc(50% + 460px), #000 100%);
 }
-@media (max-width: 760px) { .has-terrain body::before { opacity: .4; } }
 
 /* 2. Hero: affiliations and research areas as plain lines of text. */
 .hero .affil a { background: none; padding: 0; border-radius: 0; color: var(--ink-soft); }
@@ -1344,8 +1338,31 @@ p strong, li strong, span strong, td strong { font-weight: 500; }
 
 /* 4. Headings: larger, tighter, more air around each section; quieter labels
       and a slimmer header bar. */
-section { padding: clamp(4rem, 9vw, 7rem) 0; border-top-color: transparent; }
+section { padding: clamp(1.5rem, 3vw, 2.25rem) 0; border-top-color: transparent; }
 section h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); letter-spacing: -0.025em; line-height: 1.1; margin-bottom: .7em; }
 .section-eyebrow { font-family: inherit; font-size: .78rem; letter-spacing: .02em; text-transform: none; color: var(--ink-faint); font-weight: 500; }
 header.site { border-bottom-color: transparent; }
 header.site .container { padding-top: .7rem; padding-bottom: .7rem; }
+
+/* 5. Type (2026-11-29): the system font — San Francisco on Apple devices,
+      Segoe UI on Windows, Hiragino for Japanese — with Apple-like near-black
+      ink, a slightly larger body size and tighter headlines. No web-font
+      download, so pages also open faster. */
+:root {
+  --serif: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans:  var(--serif);
+  --mono:  var(--serif);
+  --ink:       #1D1D1F;
+  --ink-soft:  #424245;
+  --ink-faint: #6E6E73;
+}
+[data-theme="dark"] {
+  --ink:       #F5F5F7;
+  --ink-soft:  #D2D2D7;
+  --ink-faint: #A1A1A6;
+}
+body { font-size: 17px; line-height: 1.47; letter-spacing: -0.012em; }
+h1, .page-title { letter-spacing: -0.035em; line-height: 1.05; }
+h2 { letter-spacing: -0.028em; }
+h3 { letter-spacing: -0.016em; }
+.hero h1 { font-size: clamp(2.6rem, 5.6vw, 4rem); }

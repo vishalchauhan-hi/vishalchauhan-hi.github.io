@@ -198,8 +198,7 @@ nav.primary a.is-current { color: var(--ink); text-decoration-color: var(--ink);
 
 /* ---------- "Get in touch": colour on the contact box only ----------
    The section stays plain. The card itself carries the sunset colours (from its
-   own three dots: coral, yellow, green, plus blue and rose) and fine white
-   contour lines, with a light frosted layer under the text so it stays easy to
+   own three dots: coral, yellow, green, plus blue and rose) with a light frosted layer under the text so it stays easy to
    read. Static: no animation, no cost while scrolling. */
 #contact .contact-console {
   position: relative;
@@ -207,7 +206,6 @@ nav.primary a.is-current { color: var(--ink); text-decoration-color: var(--ink);
   border-radius: 16px;
   border: 1px solid rgba(255,255,255,.75);
   background:
-    url("images/contact-contours.svg") center / cover no-repeat,
     radial-gradient(60% 90% at 0% 0%,    rgba(232,128, 98,.70), transparent 70%),
     radial-gradient(55% 85% at 100% 0%,  rgba(240,200, 80,.66), transparent 70%),
     radial-gradient(60% 90% at 100% 100%,rgba( 86,150,118,.62), transparent 72%),
@@ -231,7 +229,6 @@ nav.primary a.is-current { color: var(--ink); text-decoration-color: var(--ink);
 [data-theme="dark"] #contact .contact-console {
   border-color: rgba(255,255,255,.10);
   background:
-    url("images/contact-contours-dark.svg") center / cover no-repeat,
     radial-gradient(60% 90% at 0% 0%,    rgba(232,128, 98,.42), transparent 70%),
     radial-gradient(55% 85% at 100% 0%,  rgba(240,200, 80,.26), transparent 70%),
     radial-gradient(60% 90% at 100% 100%,rgba(110,190,150,.32), transparent 72%),

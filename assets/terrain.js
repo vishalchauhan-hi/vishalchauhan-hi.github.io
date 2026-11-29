@@ -47,12 +47,13 @@
       defs += '<radialGradient id="g' + i + '"><stop offset="0" stop-color="rgb(' + rgb + ')" stop-opacity="' + glowAlpha + '"/>' +
               '<stop offset="1" stop-color="rgb(' + rgb + ')" stop-opacity="0"/></radialGradient>';
       body += '<ellipse cx="' + hl.cx.toFixed(1) + '" cy="' + hl.cy.toFixed(1) + '" rx="' + (hl.r * hl.sx * 1.15).toFixed(1) + '" ry="' + (hl.r * 1.15).toFixed(1) + '" fill="url(#g' + i + ')"/>' +
-              '<path d="' + hl.d + '" fill="none" stroke="rgb(' + rgb + ')" stroke-opacity="' + lineAlpha + '" stroke-width="1.1"/>';
+              (lineAlpha > 0 ? '<path d="' + hl.d + '" fill="none" stroke="rgb(' + rgb + ')" stroke-opacity="' + lineAlpha + '" stroke-width="1.1"/>' : '');
     });
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '"><defs>' + defs + '</defs>' + body + '</svg>';
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
-  root.style.setProperty('--terrain-light', tile(0.42, 0.22));
-  root.style.setProperty('--terrain-dark', tile(0.26, 0.12));
+  // soft colour only, no contour lines (his choice, 2026-11-29)
+  root.style.setProperty('--terrain-light', tile(0, 0.26));
+  root.style.setProperty('--terrain-dark', tile(0, 0.12));
   root.classList.add('has-terrain');
 })();
