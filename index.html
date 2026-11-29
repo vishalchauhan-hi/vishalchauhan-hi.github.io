@@ -5,12 +5,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vishal Chauhan — University of Tokyo</title>
-  <!-- Theme init: ALWAYS start in light mode. The ball-mode toggle still
-       works to switch dark/light, but every page reload returns to light.
-       (No localStorage memory — by design.) -->
+  <!-- Theme init: light by default; a visitor's night-mode choice is remembered
+       on every page (localStorage), applied before the page paints. -->
   <script>
     (function () {
-      document.documentElement.setAttribute('data-theme', 'light');
+      var t = 'light';
+      try { if (localStorage.getItem('theme') === 'dark') t = 'dark'; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
   <meta name="description" content="Vishal Chauhan — Assistant Professor at The University of Tokyo. Infrastructure-based eHMI for pedestrian–autonomous-vehicle interaction." />
@@ -1728,7 +1729,7 @@
       setInterval(update, 60000);
     })();
     // Theme toggle (ball mode) — click flips light/dark for the current view.
-    // Does NOT persist across reloads (page always opens in light by design).
+    // The choice is remembered across pages and visits.
     (function () {
       var btn = document.getElementById('themeToggle');
       if (!btn) return;
@@ -1736,6 +1737,7 @@
         var current = document.documentElement.getAttribute('data-theme') || 'light';
         var next = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
       });
     })();
     // Hero cursor glow — a soft accent spotlight that follows the cursor
