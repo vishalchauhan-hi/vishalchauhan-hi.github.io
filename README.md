@@ -116,7 +116,7 @@ the checks tell you.
 5. **Thumbnail (optional):** save it as `assets/images/thumb-<name>.png`, run
    `python3 tools/optimize-images.py assets/images/thumb-<name>.png`, and keep the
    `<a class="pub-thumb">` block. With no thumbnail, delete that block.
-6. **Award:** keep the `<span class="award">🏆 Honourable Mention</span>` line, or delete it.
+6. **Award:** keep the `<span class="award">Honourable Mention</span>` line, or delete it.
 
 To feature a paper on the homepage too, copy one `<li>` inside `<ol class="papers">`
 in `index.html` (section `Selected papers`) and edit it. Keep it to about four papers.
