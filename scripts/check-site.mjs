@@ -20,7 +20,7 @@ import { spawnSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const IMG_MAX = 600 * 1024, VIDEO_MAX = 6 * 1024 * 1024;
-const MENU = ['Research', 'Publications', 'CV', 'News', 'Blog', 'Moments', 'About', 'Contact'];
+const MENU = ['Research', 'Projects', 'Publications', 'Grants', 'CV', 'News', 'Blog', 'Moments', 'About', 'Contact'];
 const SKIP_DIRS = new Set(['.git', '.github', 'node_modules', 'scripts', 'tools']);
 const ci = !!process.env.GITHUB_ACTIONS;
 
