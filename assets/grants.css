@@ -1,0 +1,32 @@
+/* grants.css — the Grants page */
+.gr-feature {
+  max-width: 880px; margin: 1.2rem 0 2.6rem; padding: 1.6rem 1.7rem 1.4rem;
+  border: 1px solid var(--rule); border-radius: 18px; background: var(--paper);
+}
+.gr-kicker { margin: 0 0 .35rem; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+.gr-feature h2 { margin: 0 0 .35rem; font-size: clamp(1.5rem, 3.2vw, 2rem); letter-spacing: -.01em; }
+.gr-feature h2 a { color: inherit; text-decoration: none; }
+.gr-feature h2 a:hover { color: var(--accent); }
+.gr-title { margin: 0 0 1.3rem; font-size: 1.08rem; color: var(--ink-soft); max-width: 46ch; }
+.gr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0 0 1.2rem; border-top: 1px solid var(--rule); }
+.gr-stats div { padding: .8rem 1rem .2rem 0; }
+.gr-stats div + div { padding-left: 1rem; border-left: 1px solid var(--rule); }
+.gr-stats dt { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+.gr-stats dd { margin: .2rem 0 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+.gr-links { margin: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .95rem; }
+.gr-links a { text-decoration: none; color: var(--accent); }
+.gr-links a:hover { text-decoration: underline; }
+
+.gr-head { font-size: 1.25rem; margin: 0 0 .4rem; }
+.gr-list { list-style: none; margin: 0 0 2rem; padding: 0; max-width: 880px; border-top: 1px solid var(--rule); }
+.gr-row { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--rule); }
+.gr-when { font-size: .9rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; padding-top: .1rem; }
+.gr-what strong { font-weight: 500; color: var(--ink); }
+.gr-where { font-size: .9rem; color: var(--ink-soft); }
+
+@media (max-width: 600px) {
+  .gr-feature { padding: 1.2rem 1.1rem 1.1rem; border-radius: 14px; }
+  .gr-stats { grid-template-columns: 1fr; }
+  .gr-stats div, .gr-stats div + div { padding: .6rem 0; border-left: 0; border-bottom: 1px solid var(--rule); }
+  .gr-row { grid-template-columns: 1fr; gap: .15rem; }
+}
