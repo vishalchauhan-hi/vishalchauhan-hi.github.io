@@ -221,7 +221,8 @@
   function stop() { running = false; cancelAnimationFrame(raf); }
   function stillPrint() {                                       // motion off: let the water move for a while, then show one print
     dropWord(word); cars.push({ x: -0.05, y: 0.46, dir: 1, v: 0.22, wob: 0 }, { x: 1.05, y: 0.6, dir: -1, v: 0.18, wob: 2 });
-    for (let i = 0; i < 260; i++) { traffic(0.016); step(0.016); bleed(0.05); }
+    for (let i = 0; i < 150; i++) { traffic(0.016); step(0.016); bleed(0.05); }
+    bleed(0.7);                                              // the print keeps the word readable
     display(); if (save) save.hidden = false;
   }
 
