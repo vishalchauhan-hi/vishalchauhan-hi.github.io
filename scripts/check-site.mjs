@@ -157,6 +157,22 @@ if (existsSync(join(ROOT, 'scripts/build-projects.mjs'))) {
   if (r.status !== 0) for (const l of (r.stdout + r.stderr).trim().split('\n')) fail('projects', 1, l.replace(/^✗ /, ''));
 }
 
+/* ---------- project and paper pictures stay sharp (his rule: always high quality) ---------- */
+// thumb-*.webp is shown up to ~880 px wide, so it needs about twice that for Retina screens.
+function webpWidth(file) {
+  const b = readFileSync(file);
+  const kind = b.toString('ascii', 12, 16);
+  if (kind === 'VP8X') return 1 + b.readUIntLE(24, 3);
+  if (kind === 'VP8 ') return b.readUInt16LE(26) & 0x3fff;
+  if (kind === 'VP8L') return 1 + (b.readUInt16LE(21) & 0x3fff);
+  return 0;
+}
+for (const f of readdirSync(join(ROOT, 'assets/images'))) {
+  if (!/^thumb-.*\.webp$/.test(f)) continue;
+  const w = webpWidth(join(ROOT, 'assets/images', f));
+  if (w < 1600) fail(`assets/images/${f}`, 1, `picture is only ${w}px wide; use at least 1600px (rebuild it from the original) so it stays sharp`);
+}
+
 /* ---------- homepage moments match moments.html (newest first) ---------- */
 if (existsSync(join(ROOT, 'scripts/build-home-moments.mjs'))) {
   const r = spawnSync(process.execPath, ['scripts/build-home-moments.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' });

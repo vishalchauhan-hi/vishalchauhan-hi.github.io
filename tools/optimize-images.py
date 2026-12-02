@@ -8,7 +8,7 @@ Usage (from the repo root):
 Safe to run any time: files keep their names and formats, files that are
 already small are left alone, and photos are turned upright before saving.
   • JPEG photos  -> at most 1800 px on the long side, quality 80, no EXIF
-  • PNG figures  -> at most 1200 px wide, 256-colour palette (keeps transparency)
+  • PNG figures  -> at most 1800 px wide, lossless (sharp on Retina screens)
   • photo.jpg    -> at most 1000 px (the homepage portrait)
 Needs Pillow once:  python3 -m pip install --user pillow
 """
@@ -49,14 +49,11 @@ def optimise(path):
         im.thumbnail((limit, limit), Image.LANCZOS)
         im.save(path, "JPEG", quality=80, optimize=True, progressive=True)
     else:
-        if im.width <= 1200 and (im.mode == "P" or before < SMALL):
-            return None          # already a small palette PNG
-        if im.width > 1200:
-            im = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
-        if im.mode in ("RGBA", "LA", "P"):
-            im = im.convert("RGBA").quantize(256, method=Image.FASTOCTREE)
-        else:
-            im = im.convert("RGB").quantize(256, method=Image.MEDIANCUT)
+        if im.width <= 1800 and before < SMALL:
+            return None          # already small enough
+        if im.width <= 1800:
+            return None          # keep full quality: no palette reduction (it blurs figures)
+        im = im.resize((1800, round(im.height * 1800 / im.width)), Image.LANCZOS)
         im.save(path, optimize=True)
     return before, os.path.getsize(path)
 
