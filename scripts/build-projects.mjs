@@ -171,6 +171,22 @@ function paperCard(s, n) {
             <a class="pj-thumb" href="${s.href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img width="${s.img.w}" height="${s.img.h}" loading="lazy" decoding="async" src="${s.img.src}" alt="" /></a>` : ''}
           </li>`;
 }
+/* a gallery: "grid" (three across), "mosaic" (first picture large, two beside it) or "single" */
+function galleryImg(g) {
+  const cls = [g.fit === 'contain' ? 'is-contain' : '', g.pixel ? 'is-pixel' : ''].filter(Boolean).join(' ');
+  const img = `<img${cls ? ` class="${cls}"` : ''} width="${g.w}" height="${g.h}" loading="lazy" decoding="async" src="${g.src}" alt="${esc(g.caption)}" />`;
+  // a moving picture also gets a still frame for people who turn motion off
+  const pic = g.still ? `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${g.still}" />${img}</picture>` : img;
+  return `<a class="pj-gallery-link" href="${g.src}" target="_blank" rel="noopener">${pic}</a>`;
+}
+function gallery(gl) {
+  const layout = gl.layout || 'grid';
+  return `
+        <h2 class="pj-h2">${esc(gl.title)}</h2>
+        <div class="pj-gallery is-${layout}">${gl.items.map((g) => `
+          <figure>${galleryImg(g)}<figcaption>${esc(g.caption)}</figcaption></figure>`).join('')}
+        </div>`;
+}
 function people(p) {
   const seen = new Map();
   for (const s of p.steps) for (const raw of plain(s.authors).split(',')) {
@@ -204,11 +220,7 @@ ${p.steps.length ? `
 ${p.steps.map(paperCard).join('\n')}
         </ol>` : `
         <p class="pj-soon">${esc(p.note || 'Started in 2026. Papers and field results will be added here as they are published.')}</p>`}
-${p.gallery ? `
-        <h2 class="pj-h2">${esc(p.galleryTitle || 'Gallery')}</h2>
-        <div class="pj-gallery">${p.gallery.map((g) => `
-          <figure><img width="${g.w}" height="${g.h}" loading="lazy" decoding="async" src="${g.src}" alt="${esc(g.caption)}" /><figcaption>${esc(g.caption)}</figcaption></figure>`).join('')}
-        </div>` : ''}
+${(p.galleries || []).map(gallery).join('')}
 ${who.length ? `
         <h2 class="pj-h2">With</h2>
         <p class="pj-people">${who.map(esc).join(' · ')}</p>` : ''}
@@ -221,15 +233,17 @@ ${who.length ? `
   return fill({ title: p.title, description: plain(p.summary).slice(0, 180), image: p.image || 'photo.jpg', file: p.file, body });
 }
 
+const video = (p) => p.links.find((l) => /youtube\.com|youtu\.be/.test(l.href));
 function listPage(all) {
   const cards = all.map((p, i) => `          <li class="pj-card">
             <a class="pj-card-pic${p.sketch ? ' is-sketch' : ''}" href="${p.file}" tabindex="-1" aria-hidden="true">${picture(p, i === 0).replace(/alt="[^"]*"/, 'alt=""')}</a>
             <div class="pj-card-body">
               <p class="pj-venue">Research project · ${esc(p.years)}</p>
               <h2><a href="${p.file}">${esc(p.title)}</a></h2>
+              ${p.hook ? `<p class="pj-hook">${esc(p.hook)}</p>` : ''}
               <p class="pj-blurb">${p.summary}</p>
               ${tags(p)}
-              <p class="pj-count">${p.steps.length ? `${p.steps.length} paper${p.steps.length > 1 ? 's' : ''}` : 'in progress'}</p>
+              <p class="pj-card-foot"><span class="pj-count">${p.steps.length ? `${p.steps.length} paper${p.steps.length > 1 ? 's' : ''}` : 'in progress'}</span>${video(p) ? `<a class="pj-video" href="${video(p).href}" target="_blank" rel="noopener">Video ↗</a>` : ''}</p>
             </div>
           </li>`).join('\n');
   const body = `    <section>

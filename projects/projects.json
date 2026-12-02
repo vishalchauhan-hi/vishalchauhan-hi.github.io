@@ -81,27 +81,80 @@
         "stage": "on a real street"
       }
     ],
-    "gallery": [
+    "hook": "Can one pole at the curb tell everyone when it is safe to cross?",
+    "galleries": [
       {
-        "src": "assets/images/making/ring-cad.jpg",
-        "w": 1000,
-        "h": 723,
-        "caption": "the ring frame in CAD. radial ribs carry the curve."
+        "title": "How the pole was built",
+        "items": [
+          {
+            "src": "assets/images/making/ring-cad.jpg",
+            "w": 1000,
+            "h": 723,
+            "caption": "the ring frame in CAD. radial ribs carry the curve."
+          },
+          {
+            "src": "assets/images/making/printed-ring.jpg",
+            "w": 1100,
+            "h": 620,
+            "caption": "printed, with the flexible LED panel wrapped over the ribs."
+          },
+          {
+            "src": "assets/images/making/drawing-config4.png",
+            "w": 1200,
+            "h": 995,
+            "caption": "configuration 4: 1650 mm tall, ring 606 × 393 mm, about 32 kg."
+          }
+        ]
       },
       {
-        "src": "assets/images/making/printed-ring.jpg",
-        "w": 1100,
-        "h": 620,
-        "caption": "printed, with the flexible LED panel wrapped over the ribs."
+        "title": "Inside the VR study",
+        "layout": "mosaic",
+        "items": [
+          {
+            "src": "assets/images/projects/spiu-vr-go.webp",
+            "w": 1800,
+            "h": 1013,
+            "caption": "the pole says GO at a crossing in the AWSIM virtual city."
+          },
+          {
+            "src": "assets/images/projects/spiu-vr-headset.webp",
+            "w": 825,
+            "h": 483,
+            "caption": "scenes from the VR study, on screen and in the headset."
+          },
+          {
+            "src": "assets/images/projects/spiu-vr-night.webp",
+            "w": 839,
+            "h": 540,
+            "caption": "the same crossing at night."
+          }
+        ]
       },
       {
-        "src": "assets/images/making/drawing-config4.png",
-        "w": 1200,
-        "h": 995,
-        "caption": "configuration 4: 1650 mm tall, ring 606 × 393 mm, about 32 kg."
+        "title": "Taking it to conferences",
+        "layout": "mosaic",
+        "items": [
+          {
+            "src": "assets/images/vrst2025-montreal.jpg",
+            "w": 1600,
+            "h": 1200,
+            "caption": "presenting “A Silent Negotiator?” at ACM VRST 2025, Montréal."
+          },
+          {
+            "src": "assets/images/ozchi2024-presenting.jpg",
+            "w": 1200,
+            "h": 1600,
+            "caption": "“Reimagining Smart Poles” at OzCHI 2024, Brisbane."
+          },
+          {
+            "src": "assets/images/IMG_7886.jpeg",
+            "w": 1350,
+            "h": 1800,
+            "caption": "CHI 2026 Honourable Mention for “Don’t Worry, Just Follow Me”."
+          }
+        ]
       }
-    ],
-    "galleryTitle": "How the pole was built"
+    ]
   },
   {
     "slug": "co-walker-robots",
@@ -156,7 +209,8 @@
         "href": "https://www.jst.go.jp/kisoken/act-x/application/2026/260917/260917act-x.pdf"
       }
     ],
-    "steps": []
+    "steps": [],
+    "hook": "Can people read a sidewalk robot’s next move at a glance?"
   },
   {
     "slug": "colored-shared-spaces",
@@ -190,7 +244,8 @@
       {
         "id": "hcii-2026-css"
       }
-    ]
+    ],
+    "hook": "Can colour on the ground make a shared street feel safer?"
   },
   {
     "slug": "vlm-personas",
@@ -228,6 +283,34 @@
     "steps": [
       {
         "id": "chi-2026-vlm"
+      }
+    ],
+    "hook": "Can AI personas preview a field study before anyone steps outside?",
+    "galleries": [
+      {
+        "title": "The field study",
+        "layout": "mosaic",
+        "items": [
+          {
+            "src": "assets/images/projects/vlm-field-setup.webp",
+            "w": 1564,
+            "h": 1174,
+            "caption": "the test track: welcome room, experiment area, controller and camera."
+          },
+          {
+            "src": "assets/images/projects/vlm-positions.webp",
+            "w": 1418,
+            "h": 1066,
+            "caption": "five vehicle positions, A to E, along the 60 m track."
+          },
+          {
+            "src": "assets/images/projects/vlm-video-steps.webp",
+            "w": 1800,
+            "h": 883,
+            "fit": "contain",
+            "caption": "how the persona watches each video and decides: stop, or go on."
+          }
+        ]
       }
     ]
   },
@@ -274,6 +357,23 @@
       }
     ],
     "steps": [],
-    "note": "Each step the agent looks at the game frame, recalls similar past episodes, asks the planner for an ordered list of subgoals, and turns the current subgoal into a game action. The full loop runs end to end on real MineDojo; larger models and longer runs are next."
+    "note": "Each step the agent looks at the game frame, recalls similar past episodes, asks the planner for an ordered list of subgoals, and turns the current subgoal into a game action. The full loop runs end to end on real MineDojo; larger models and longer runs are next.",
+    "hook": "What if a game agent could remember what went wrong last time?",
+    "galleries": [
+      {
+        "title": "The agent at work",
+        "layout": "single",
+        "items": [
+          {
+            "src": "assets/images/projects/embodied-mind-agent.webp",
+            "still": "assets/images/projects/embodied-mind-agent-still.webp",
+            "w": 384,
+            "h": 384,
+            "pixel": true,
+            "caption": "one run in MineDojo: the current subgoal is shown at the top of the frame."
+          }
+        ]
+      }
+    ]
   }
 ]
