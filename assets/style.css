@@ -1366,3 +1366,14 @@ h1, .page-title { letter-spacing: -0.035em; line-height: 1.05; }
 h2 { letter-spacing: -0.028em; }
 h3 { letter-spacing: -0.016em; }
 .hero h1 { font-size: clamp(2.6rem, 5.6vw, 4rem); }
+
+/* ---------- "Who goes first?": the shared-space painting (assets/shared-space.js) ---------- */
+.shared-space { margin: 1.6rem 0 0; max-width: 980px; }
+.shared-space canvas {
+  display: block; width: 100%; height: clamp(260px, 34vw, 380px);
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 18px;
+  box-shadow: 0 26px 50px -40px rgba(40, 30, 20, .45);
+  cursor: crosshair; touch-action: pan-y;
+}
+.shared-space figcaption { margin-top: .7rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
+@media (max-width: 600px) { .shared-space canvas { height: 300px; border-radius: 14px; } }
