@@ -645,9 +645,28 @@
        full-width light bar at the back. Being self-driving, it keeps a small
        sensor dome on the roof. */
     var BODY = 'M9 -19.5Q3 -19.4 1.4 -15.6Q1 0 1.4 15.6Q3 19.4 9 19.5H83Q95.4 19.4 98.8 15Q100.4 0 98.8 -15Q95.4 -19.4 83 -19.5Z';
-    var GLASS = 'M62 -15.6L71.5 -16.8Q73.2 0 71.5 16.8L62 15.6Z' +                 // windscreen
-                'M24 -11.8H58Q60.2 -11.8 60.2 -9.6V9.6Q60.2 11.8 58 11.8H24Q21.8 11.8 21.8 9.6V-9.6Q21.8 -11.8 24 -11.8Z' +   // glass roof
-                'M8.6 -14.2L17.4 -14.8V14.8L8.6 14.2Q7.4 0 8.6 -14.2Z';            // rear window
+    /* the glasshouse as it looks from above: a raked windscreen, a thin band of side windows under
+       each roof edge, a rear window, and a glass panel in the roof. The roof itself stays body colour. */
+    var GLASS = 'M60 -14.8L72.5 -17Q74.6 0 72.5 17L60 14.8Q61.6 0 60 -14.8Z' +     // windscreen
+                'M17.5 -17.7H62.4L59.6 -14.9H20Z' + 'M17.5 17.7H62.4L59.6 14.9H20Z' +  // side windows
+                'M28 -10H52Q54 -10 54 -8V8Q54 10 52 10H28Q26 10 26 8V-8Q26 -10 28 -10Z' +   // glass roof panel
+                'M8 -14L17.6 -14.9Q18.7 0 17.6 14.9L8 14Q6.8 0 8 -14Z';             // rear window
+    var MIRRORS = 'M62.5 -19.4L64.6 -23.6L68.4 -23L67.2 -19.4ZM62.5 19.4L64.6 23.6L68.4 23L67.2 19.4Z';
+    var LAMP_FRONT = 'M89.6 -18.7Q97.4 -17.8 99.4 -10.2L96.4 -10.9Q95 -15.4 89.9 -16.3ZM89.6 18.7Q97.4 17.8 99.4 10.2L96.4 10.9Q95 15.4 89.9 16.3Z';
+    var LAMP_REAR = 'M1.2 -10.6Q1.2 -16.8 5.6 -18.8L6.2 -16.6Q3.6 -15.4 3.5 -10.6ZM1.2 10.6Q1.2 16.8 5.6 18.8L6.2 16.6Q3.6 15.4 3.5 10.6Z';
+    /* paint and shadow, defined once: the body is shaded darker toward its sides so it reads as a
+       curved surface, the glass carries a soft reflection, and a blurred shadow sits under the car */
+    function carDefs() {
+      var defs = el('defs', {}, svg);
+      var sh = el('linearGradient', { id: 'carShade', gradientUnits: 'userSpaceOnUse', x1: 0, y1: -20, x2: 0, y2: 20 }, defs);
+      [[0, '#000', 0.26], [0.16, '#000', 0.05], [0.34, '#fff', 0.2], [0.5, '#fff', 0.05], [0.7, '#000', 0.04], [0.86, '#000', 0.1], [1, '#000', 0.3]].forEach(function (q) {
+        el('stop', { offset: q[0], 'stop-color': q[1], 'stop-opacity': q[2] }, sh);
+      });
+      var gl = el('linearGradient', { id: 'carGlare', gradientUnits: 'userSpaceOnUse', x1: 0, y1: -18, x2: 30, y2: 18 }, defs);
+      [[0, 0.34], [0.3, 0.04], [0.55, 0.16], [1, 0]].forEach(function (q) { el('stop', { offset: q[0], 'stop-color': '#fff', 'stop-opacity': q[1] }, gl); });
+      var fl = el('filter', { id: 'carBlur', x: '-20%', y: '-40%', width: '140%', height: '180%' }, defs);
+      el('feGaussianBlur', { stdDeviation: 2.6 }, fl);
+    }
     function carShapes() {
       return [// the body outline, mirrors and wheel arches
               line(9, -19.5, 83, -19.5, 0.7) + stroke(83, -19.5, 95.6, -18.4, 0.3) + stroke(95.6, -18.4, 99.2, -14, 0.25) + line(99.6, -14.4, 99.6, 14.4, 0.5) +
@@ -655,13 +674,12 @@
                 stroke(9, 19.5, 3.2, 18.6, 0.25) + stroke(3.2, 18.6, 1.4, 14.6, 0.2) + line(1.1, 15, 1.1, -15, 0.5) + stroke(1.4, -14.6, 3.2, -18.6, 0.2) + stroke(3.2, -18.6, 9, -19.5, 0.25) +
                 stroke(62.5, -19.4, 64.6, -23.6, 0.12) + stroke(64.6, -23.6, 68.4, -23, 0.12) + stroke(68.4, -23, 67.2, -19.4, 0.12) +     // door mirrors
                 stroke(62.5, 19.4, 64.6, 23.6, 0.12) + stroke(64.6, 23.6, 68.4, 23, 0.12) + stroke(68.4, 23, 67.2, 19.4, 0.12) +
-                'M12 -19.5Q22 -22.8 32 -19.5M70 -19.5Q80 -22.8 90 -19.5M12 19.5Q22 22.8 32 19.5M70 19.5Q80 22.8 90 19.5',
+                'M12 -19.5Q22 -21.4 32 -19.5M70 -19.5Q80 -21.4 90 -19.5M12 19.5Q22 21.4 32 19.5M70 19.5Q80 21.4 90 19.5',
               // soft details: bonnet creases, glass edges and reflections, door cuts, roof rails
               stroke(74, -10.5, 95.5, -7, 0.2) + stroke(74, 10.5, 95.5, 7, 0.2) +
-                stroke(62, -15.6, 71.5, -16.8, 0.15) + stroke(71.5, -16.8, 72.6, 0, 0.15) + stroke(72.6, 0, 71.5, 16.8, 0.15) + stroke(71.5, 16.8, 62, 15.6, 0.15) + stroke(62, 15.6, 62, -15.6, 0.15) +
-                stroke(64.5, -9, 68.6, -13.4, 0.1) + stroke(64.6, -1, 69.8, -7.6, 0.1) +                                     // windscreen glare
-                stroke(26, -7.5, 33, -11, 0.1) + stroke(27.5, 1.5, 41, -9.5, 0.1) + stroke(40, 4, 52, -6, 0.1) +            // roof glare
-                stroke(8.6, -14.2, 17.4, -14.8, 0.12) + stroke(17.4, -14.8, 17.4, 14.8, 0.12) + stroke(17.4, 14.8, 8.6, 14.2, 0.12) +
+                stroke(60, -14.8, 72.5, -17, 0.15) + stroke(72.5, -17, 73.6, 0, 0.15) + stroke(73.6, 0, 72.5, 17, 0.15) + stroke(72.5, 17, 60, 14.8, 0.15) + stroke(60, 14.8, 60.8, 0, 0.1) + stroke(60.8, 0, 60, -14.8, 0.1) +
+                                stroke(40.4, -17.6, 40.6, -15, 0.05) + stroke(40.4, 17.6, 40.6, 15, 0.05) +                                  // the pillar between the side windows
+                stroke(8, -14, 17.6, -14.9, 0.12) + stroke(17.6, -14.9, 18.2, 0, 0.1) + stroke(18.2, 0, 17.6, 14.9, 0.1) + stroke(17.6, 14.9, 8, 14, 0.12) +
                 stroke(40.4, -19.5, 40.4, -16.6, 0.08) + stroke(40.4, 19.5, 40.4, 16.6, 0.08) + stroke(59, -19.5, 59.4, -16.6, 0.08) + stroke(59, 19.5, 59.4, 16.6, 0.08),
               // firm details: roof rails and their feet
               line(21, -14.6, 61, -14.6, 0.15) + line(21, 14.6, 61, 14.6, 0.15) +
@@ -670,17 +688,23 @@
     function drawCar() {
       var d = carShapes();
       if (!carPaths) {
-        // tyres first, so the body covers their inner half: dark rubber showing past the sills
-        [[13, -25.5], [71, -25.5], [13, 18.5], [71, 18.5]].forEach(function (w) {
-          el('rect', { 'class': 'car-tyre', x: w[0], y: w[1], width: 18, height: 7, rx: 2.4 }, gCar);
+        carDefs();
+        el('path', { 'class': 'car-shadow', d: BODY, transform: 'translate(2.5 4.5)', filter: 'url(#carBlur)' }, gCar);
+        // tyres first, so the body covers most of them: only a sliver of rubber shows past the sills
+        [[13, -22.4], [71, -22.4], [13, 17.4], [71, 17.4]].forEach(function (w) {
+          el('rect', { 'class': 'car-tyre', x: w[0], y: w[1], width: 18, height: 5, rx: 2 }, gCar);
         });
         treadEl = el('path', { 'class': 'car-tread' }, gCar);
         el('path', { 'class': 'headlight night-only', d: 'M101 -11L176 -27L180 -3L101 -5ZM101 5L180 3L176 27L101 11Z' }, gCar);
-        carBody = el('path', { 'class': 'fill-car', d: BODY }, gCar);
+        el('path', { 'class': 'fill-car car-mirror', d: MIRRORS }, gCar);
+        carBody = el('path', { 'class': 'fill-car car-paint', d: BODY }, gCar);
+        el('path', { 'class': 'car-shade', d: BODY, fill: 'url(#carShade)' }, gCar);
         el('path', { 'class': 'car-glass', d: GLASS }, gCar);
+        el('path', { 'class': 'car-glare', d: GLASS, fill: 'url(#carGlare)' }, gCar);
         carPaths = [el('path', { 'class': 'pencil' }, gCar), el('path', { 'class': 'pencil soft' }, gCar), el('path', { 'class': 'pencil' }, gCar)];
-        el('path', { 'class': 'car-light front', d: 'M92.4 -17.6Q98 -16.2 99.4 -9.6M92.4 17.6Q98 16.2 99.4 9.6' }, gCar);   // slim headlights
-        el('path', { 'class': 'car-light rear', d: 'M1.6 -14.2V14.2' }, gCar);                                                // full-width light bar
+        el('path', { 'class': 'car-lamp front', d: LAMP_FRONT }, gCar);                                                       // wrap-around headlights
+        el('path', { 'class': 'car-lamp rear', d: LAMP_REAR }, gCar);                                                         // tail lights
+        el('path', { 'class': 'car-light rear', d: 'M1.9 -10.4V10.4' }, gCar);                                                // the light bar joining them
         el('circle', { 'class': 'car-lidar', cx: 42, cy: 0, r: 3.6 }, gCar);
         lidarBeam = el('path', { 'class': 'car-beam', d: 'M0 0L4 0' }, gCar);
         ehmiEl = el('line', { 'class': 'ehmi', x1: 104, y1: -14, x2: 104, y2: 14 }, gCar);
@@ -1162,7 +1186,7 @@
           [13, 71].forEach(function (wx) {
             for (var q = off; q < 17.4; q += 3.6) {
               if (q < 0.8) continue;
-              td += 'M' + f(wx + q) + ' -25.2L' + f(wx + q - 0.9) + ' -21M' + f(wx + q) + ' 25.2L' + f(wx + q - 0.9) + ' 21';
+              td += 'M' + f(wx + q) + ' -22.2L' + f(wx + q - 0.7) + ' -19.9M' + f(wx + q) + ' 22.2L' + f(wx + q - 0.7) + ' 19.9';
             }
           });
           treadEl.setAttribute('d', td);

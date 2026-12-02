@@ -388,11 +388,19 @@ html #research .rs-signal-pulse { display: none; }
 [data-theme="dark"] .street .st-charge.on .charge-coil { opacity: .75; }
 
 /* the car: tinted glass and its lights */
-.street .car-glass { fill: #9fb3c4; opacity: .28; }
+.street .car-glass { fill: #2f3d49; opacity: .8; }
+.street .car-glare { pointer-events: none; }
+.street .car-shadow { fill: #1a1916; opacity: .3; }
+.street .car-paint { fill: #fbfaf7; }
+.street .car-lamp.front { fill: #fff3c9; stroke: #b9a55e; stroke-width: .5; }
+.street .car-lamp.rear { fill: #d9502f; opacity: .95; }
+[data-theme="dark"] .street .car-paint { fill: #3a3832; }
+[data-theme="dark"] .street .car-shadow { fill: #000; opacity: .5; }
+[data-theme="dark"] .street .car-lamp.front { fill: #fff6d6; stroke: none; }
 .street .car-light { fill: none; stroke-linecap: round; }
 .street .car-light.front { stroke: #e8dcae; stroke-width: 1.8; }
-.street .car-light.rear { stroke: #d9502f; stroke-width: 2; opacity: .85; }
-[data-theme="dark"] .street .car-glass { fill: #4d6070; opacity: .55; }
+.street .car-light.rear { stroke: #d9502f; stroke-width: 1.2; opacity: .8; }
+[data-theme="dark"] .street .car-glass { fill: #10161c; opacity: .92; }
 [data-theme="dark"] .street .car-light.front { stroke: #fff1c4; }
 
 /* the flyer: flight suit, helmet, visor, jet pack, flame, scarf and trail */
