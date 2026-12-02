@@ -363,18 +363,6 @@
                 stroke(263.4, 233.4, 263, 236, 0.08) + stroke(265.4, 233.8, 265.6, 236, 0.08) + stroke(268.4, 233.8, 268.6, 236, 0.08) + stroke(269.8, 233.4, 270.4, 236, 0.08) +
                 stroke(262.4, 231.4, 260.2, 229, 0.1));                                                                   // the dog
       front += figure(826, 238, { pose: 'stand', dir: 1, wash: 'awning-wash', hair: true }) + figure(838, 238.4, { pose: 'stand', dir: -1, wash: 'noren-wash', bag: true });
-      function delivery(x, base, dir) {                    // a small six-wheeled delivery robot with its flag
-        var s3 = '<rect class="sign-wash" x="' + f(x - 6.4) + '" y="' + f(base - 10.4) + '" width="13.6" height="7.6"/>';
-        s3 += path('M' + f(x - 7) + ' ' + f(base - 3.2) + 'V' + f(base - 9) + 'Q' + f(x - 7) + ' ' + f(base - 11.4) + ' ' + f(x - 4.6) + ' ' + f(base - 11.4) + 'H' + f(x + 4.6) +
-                   'Q' + f(x + 7) + ' ' + f(base - 11.4) + ' ' + f(x + 7) + ' ' + f(base - 9) + 'V' + f(base - 3.2) + 'Z' +
-                   ellipse(x - 4.6, base - 1.8, 1.8, 1.8, 0.08) + ellipse(x, base - 1.8, 1.8, 1.8, 0.08) + ellipse(x + 4.6, base - 1.8, 1.8, 1.8, 0.08));
-        s3 += path(stroke(x - 7, base - 8.6, x + 7, base - 8.6, 0.1) + stroke(x - 4 * dir, base - 11.4, x - 4.6 * dir, base - 20, 0.1) +
-                   stroke(x - 4.6 * dir, base - 20, x - 1 * dir, base - 18.8, 0.06) + stroke(x - 1 * dir, base - 18.8, x - 4.5 * dir, base - 17.4, 0.06) +
-                   ellipse(x + 4.8 * dir, base - 6.4, 0.7, 0.9, 0.04) + ellipse(x + 2.4 * dir, base - 6.4, 0.7, 0.9, 0.04), 'pencil soft');
-        // it is waiting: two small arcs of light towards the people it lets pass
-        s3 += '<path class="pencil signal" d="M' + f(x + 9.4 * dir) + ' ' + f(base - 9.6) + 'q' + f(2.2 * dir) + ' 3 0 6M' + f(x + 12.4 * dir) + ' ' + f(base - 11) + 'q' + f(3.2 * dir) + ' 4.4 0 8.8"/>';
-        return s3;
-      }
       function companion(x, base, dir) {                   // a co-walker: wheeled base, short mast, a round head with a face
         var s4 = '<rect class="awning-wash" x="' + f(x - 3.6) + '" y="' + f(base - 9.6) + '" width="8.6" height="6.6"/>';
         s4 += path(box(x - 4.4, base - 10, 8.8, 7, 0.12) + ellipse(x - 2.6, base - 1.7, 1.7, 1.7, 0.08) + ellipse(x + 2.6, base - 1.7, 1.7, 1.7, 0.08) +
@@ -386,7 +374,6 @@
         s4 += '<path class="pencil signal" d="M' + f(x + 7 * dir) + ' ' + f(base - 0.6) + 'h' + f(8 * dir) + 'm' + f(-2.6 * dir) + ' -1.8l' + f(2.6 * dir) + ' 1.8l' + f(-2.6 * dir) + ' 1.8"/>';
         return s4;
       }
-      h += '<g class="ar-hri">' + delivery(661, 47.5, -1) + '</g>';                                    // waits for the parent and child
       front += '<g class="ar-hri">' + figure(770, 241, { pose: 'walk', dir: 1, wash: 'tactile-wash', hair: true }) + companion(783, 241.4, 1) + '</g>';
       // low bollards at the corners of the shared space
       h += '<g class="ar-urban">';
@@ -721,6 +708,42 @@
     var gBike = el('g', { 'class': 'st-bike' }), bikePaths, bikeSpin, bikeNear, bikeFar, BIKE_V = 92;
     svg.insertBefore(gBike, gCar);
     gBike.style.display = 'none';
+    /* --- the delivery robot, driving along the far pavement ---
+       Seen from the side like the people there (local coords: ground at y 0,
+       it drives to the left): a white shell with a lid, a dark chassis, six
+       wheels (three on this side), a light bar at the front, and a tall whip
+       antenna with a small orange flag that sways when it brakes or sets off.
+       It keeps a straight line and only steps aside, slowing down, when it
+       passes close to someone; if you stand right in front of it, it stops.
+       Reduced motion: it stands still by the crossing. */
+    var gBot = el('g', { 'class': 'st-bot ar-hri' }), gBotFlag, botPaths, botSpin, botSignal, BOT_V = 30, BOT_S = 0.92, BOT_LINE = 50;
+    var BOT_PEOPLE = [[361, 47], [636, 46]];          // the waiter, the parent and child: it gives them room
+    svg.insertBefore(gBot, gCar);
+    function drawBot() {
+      var shell = 'M-7.4 -5.2V-10Q-7.4 -12.8 -4.8 -12.8H5Q7.6 -12.8 7.6 -10V-5.2Z';
+      var d = [shell + stroke(-7.8, -5.2, 7.8, -5.2, 0.08) + stroke(-7.6, -2.8, 7.6, -2.8, 0.08) +
+               ellipse(-5.3, -2.2, 2.2, 2.2, 0.06) + ellipse(0, -2.2, 2.2, 2.2, 0.06) + ellipse(5.3, -2.2, 2.2, 2.2, 0.06),
+               stroke(-6.8, -10.2, 7, -10.2, 0.08) + stroke(-1.2, -12.6, -1.2, -10.4, 0.04) + stroke(5.4, -12.8, 6.2, -26.5, 0.05)];
+      if (!botPaths) {
+        el('ellipse', { 'class': 'bot-shadow', cx: 0.6, cy: 0.2, rx: 9.6, ry: 1.2 }, gBot);
+        el('path', { 'class': 'bot-base', d: 'M-7.6 -2.8H7.6V-5.4H-7.6Z' }, gBot);
+        el('path', { 'class': 'bot-shell', d: shell }, gBot);
+        el('rect', { 'class': 'bot-wash', x: -7, y: -8.4, width: 14.2, height: 2.2 }, gBot);
+        el('rect', { 'class': 'bot-lamp', x: -7.7, y: -9.4, width: 1, height: 3.2, rx: 0.4 }, gBot);
+        el('rect', { 'class': 'bot-tail', x: 7.1, y: -9, width: 0.8, height: 2.2, rx: 0.3 }, gBot);
+        [-5.3, 0, 5.3].forEach(function (wx) {
+          el('circle', { 'class': 'bot-tyre', cx: wx, cy: -2.2, r: 2.2 }, gBot);
+          el('circle', { 'class': 'bot-hub', cx: wx, cy: -2.2, r: 0.8 }, gBot);
+        });
+        botPaths = [el('path', { 'class': 'pencil' }, gBot), el('path', { 'class': 'pencil soft' }, gBot)];
+        botSpin = el('path', { 'class': 'pencil soft' }, gBot);
+        gBotFlag = el('g', {}, gBot);
+        el('path', { 'class': 'bot-flag', d: 'M6.2 -26.5L10.6 -25.2L6.1 -23.6Z' }, gBotFlag);
+        el('path', { 'class': 'pencil soft', d: 'M6.2 -26.5L10.6 -25.2L6.1 -23.6' }, gBotFlag);
+        botSignal = el('path', { 'class': 'pencil signal', d: 'M-9.6 -9.6q-2.2 3 0 6M-12.6 -11q-3.2 4.4 0 8.8' }, gBot);
+      }
+      for (var i = 0; i < 2; i++) botPaths[i].setAttribute('d', d[i]);
+    }
     /* --- someday: a person flying over the rooftops with a backpack jet ---
        A nod to where mobility may go next. Drawn lying flat, arm reaching
        ahead, the jet on the back; local coords: nose of the flyer to the right.
@@ -1039,6 +1062,7 @@
     var ped = { x: IDLE.x, y: IDLE.y, vx: 0, vy: 0, tx: IDLE.x, ty: IDLE.y, heading: -Math.PI / 2 };
     var aim = null;                 // pointer position (for the small cross)
     var car = null, bike = null, nextSpawn = 0.6, nextBike = 2.5;
+    var bot = { x: reduceMotion ? 668 : 900, v: BOT_V, roll: 0, wait: false, dy: 0, dyv: 0, sway: 0, swayV: 0 }, nextBot = 0, boilBot = 0;
     var t = 0, last = 0, raf = 0, running = !reduceMotion, visible = true;
     var curbSince = null, intent = false, waitStart = null, steppedOut = null, crossed = false, lastNote = '';
     var boilCar = 0, boilPed = 0, boilBike = 0;
@@ -1146,6 +1170,43 @@
         bike.ph += bike.v * dt / 11;
         if (bike.x > 1030) { bike = null; nextBike = t + 5 + Math.random() * 6; }
       }
+      /* the delivery robot keeps its line and speed; near people it eases over
+         to give them room and slows down, like the real ones on a pavement */
+      if (!bot && t >= nextBot) bot = { x: 1030, v: BOT_V, roll: 0, wait: false, dy: 0, dyv: 0, sway: 0, swayV: 0 };
+      if (bot) {
+        var by0 = BOT_LINE + bot.dy, want = 0, slow = 0;
+        var people = BOT_PEOPLE.slice();
+        if (ped.y < TOP + 6 && ped.y > BOT_LINE - 34) people.push([ped.x, ped.y - 2]);
+        people.forEach(function (q) {
+          var ahead = bot.x - q[0];                       // > 0: they are still in front of it
+          if (ahead < -22 || ahead > 90) return;
+          // it plans a wide curve round them, on the side away from them: out towards
+          // the kerb if they stand behind its line, in towards the shops if in front
+          var side = q[1] < BOT_LINE + 3 ? 1 : -1;
+          var passY = side > 0 ? Math.min(60, q[1] + 15) : Math.max(36, q[1] - 15);
+          var u = ahead > 34 ? 1 - (ahead - 34) / 56 : ahead < -10 ? 1 - (-10 - ahead) / 12 : 1;
+          u = u * u * (3 - 2 * u);                        // ease into the curve and out of it
+          var w = (passY - BOT_LINE) * u;
+          if (Math.abs(w) > Math.abs(want)) want = w;
+          slow = Math.max(slow, u * 0.5);
+        });
+        want = Math.max(36 - BOT_LINE, Math.min(60 - BOT_LINE, want));
+        // a smooth sideways move: critically damped, no snapping
+        bot.dyv += ((want - bot.dy) * 9 - bot.dyv * 6) * dt;
+        bot.dy += bot.dyv * dt;
+        var blockedBot = ped.y < TOP + 6 && Math.abs(ped.y - 2 - (BOT_LINE + bot.dy)) < 5 && ped.x < bot.x - 6 && ped.x > bot.x - 26;
+        var target = blockedBot ? 0 : BOT_V * (1 - slow);
+        var v0 = bot.v;
+        bot.v += (target - bot.v) * Math.min(1, dt * (blockedBot ? 6 : 1.6));
+        var acc = dt > 0 ? (bot.v - v0) / dt : 0;
+        // the antenna flag swings back when it brakes, forward when it sets off
+        bot.swayV += (-bot.sway * 60 - bot.swayV * 5 + acc * 0.9) * dt;
+        bot.sway += bot.swayV * dt;
+        bot.wait = blockedBot && bot.v < 5;
+        bot.x -= bot.v * dt;
+        bot.roll -= bot.v * dt / (2.2 * BOT_S);
+        if (bot.x < -30) { bot = null; nextBot = t + 6 + Math.random() * 6; }
+      }
     }
 
     /* live labels: created once, then only moved or shown/hidden */
@@ -1234,6 +1295,21 @@
         gBike.setAttribute('transform', 'translate(' + f(bike.x) + ' ' + f(by) + ') rotate(' + f(turn * 0.45) + ' 17 0) skewX(' + f(-turn * 0.35) + ')');
         if (gBike.style.display) gBike.style.display = '';
       } else if (gBike.style.display !== 'none') gBike.style.display = 'none';
+      /* delivery robot */
+      if (bot) {
+        boilBot += 1;
+        if (!botPaths || (bot.v > 3 && boilBot % 12 === 0)) drawBot();
+        var sd = '';
+        [-5.3, 0, 5.3].forEach(function (wx) {
+          var cx3 = Math.cos(bot.roll) * 1.9, sy3 = Math.sin(bot.roll) * 1.9;
+          sd += 'M' + f(wx - cx3) + ' ' + f(-2.2 - sy3) + 'L' + f(wx + cx3) + ' ' + f(-2.2 + sy3);
+        });
+        botSpin.setAttribute('d', sd);
+        gBotFlag.setAttribute('transform', 'rotate(' + f(Math.max(-14, Math.min(14, bot.sway))) + ' 5.4 -12.8)');
+        show(botSignal, bot.wait);
+        gBot.setAttribute('transform', 'translate(' + f(bot.x) + ' ' + f(BOT_LINE + bot.dy) + ') scale(' + BOT_S + ')');
+        if (gBot.style.display) gBot.style.display = '';
+      } else if (gBot.style.display !== 'none') gBot.style.display = 'none';
       show(gazePath, gazeOn);
       renderFly(); renderTaxi(); renderDrone(); renderCharge();
       if (pole.mode === 'kerb' && !pole.at) walk = false;   // still on its way: not yet

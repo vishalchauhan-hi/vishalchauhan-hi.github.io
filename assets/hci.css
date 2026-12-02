@@ -331,6 +331,18 @@ html #research .rs-signal-pulse { display: none; }
 [data-theme="dark"] .street .share-wash { fill: #d8a070; opacity: .1; }
 /* the cyclist's jacket: a light wash, like the clothes of the people on the pavement */
 .street .bike-wash { fill: #e8957a; opacity: .3; }
+.street .bot-shell { fill: #fbfaf7; }
+.street .bot-base, .street .bot-tyre { fill: #3b3a36; }
+.street .bot-hub { fill: #b8b4aa; }
+.street .bot-wash { fill: #7fa8d6; opacity: .35; }
+.street .bot-lamp { fill: #fff3c9; stroke: #b9a55e; stroke-width: .3; }
+.street .bot-tail { fill: #d9502f; }
+.street .bot-flag { fill: #e8743b; }
+.street .bot-shadow { fill: #1a1916; opacity: .18; }
+[data-theme="dark"] .street .bot-shell { fill: #3a3832; }
+[data-theme="dark"] .street .bot-base, [data-theme="dark"] .street .bot-tyre { fill: #121110; }
+[data-theme="dark"] .street .bot-wash { opacity: .45; }
+[data-theme="dark"] .street .bot-shadow { fill: #000; opacity: .4; }
 /* the research areas: pick one and its part of the street stays, the others fade */
 .street-areas { margin-top: .55rem; }
 .street-areas__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 1.2rem; }
