@@ -1,9 +1,20 @@
-/* shared-space.js — "Who goes first?": a small living painting of a shared space, seen from above.
-   Each vehicle and delivery robot draws a coloured line of where it means to go. The visitor is the
-   pedestrian: their footsteps are left on the ground, and anything that comes close slows, turns aside
-   and shows a green light, the way an eHMI says "after you". A tap places a smart pole; traffic
-   learns to circle around it, and the lines turn into rings.
-   Plain canvas, no libraries. Pauses off screen; draws one still picture when motion is turned off. */
+/* shared-space.js — "Who goes first?": a shared street that organises itself.
+
+   Algorithm 1 — Physarum transport network (Jeff Jones, "Characteristics of Pattern Formation and
+   Evolution in Approximations of Physarum Transport Networks", Artificial Life 16(2), 2010), with
+   three species as in multi-species slime-mould art. Thousands of tiny agents each sense the trail
+   ahead at three points, turn toward the strongest, step, and leave trail behind. The trail spreads
+   and fades. Out of that, lanes grow by themselves.
+     Three kinds of road users (cars, delivery robots, cyclists): each follows its own kind's trail
+     and avoids the other two, so they share the street by finding their own lanes.
+   Algorithm 2 — steering away from a person (Craig Reynolds, "Steering Behaviors for Autonomous
+   Characters", GDC 1999; The Nature of Code, ch. 5). The visitor is the person on foot: around the
+   pointer every agent senses a strong "personal space" field and turns away, so the flows open a gap
+   wherever you walk. A tap places a smart pole, a ring of shared signal all three kinds are drawn
+   to, so the flows gather and circle around it.
+
+   Drawn as coloured ink on the site's white paper (light on dark in night mode). Plain canvas, no
+   libraries. Pauses off screen. With motion turned off it grows for a while, then shows one still picture. */
 (function () {
   const canvas = document.querySelector('.shared-space canvas');
   if (!canvas) return;
@@ -11,174 +22,170 @@
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
-  const HUES = [208, 14, 40, 268, 176];          // blue, coral, amber, violet, teal: one per vehicle
-  const GO = 146;                                // the green "after you" light
-  const PERSONAL = 78;                           // how close is too close to a person, in px
-  let W = 0, H = 0, dpr = 1, paper = '#fff', ink = '#1A1916', dark = false;
-  let agents = [], poles = [], walker, pointer = null, lastStep = null, stepSide = 1;
+  const KINDS = [
+    { name: 'cars',     light: [222, 92, 58],  dark: [255, 138, 104] },   // coral
+    { name: 'robots',   light: [24, 148, 136], dark: [86, 222, 200] },    // teal
+    { name: 'cyclists', light: [104, 78, 196], dark: [170, 146, 255] },   // violet
+  ];
+  const CELL = 2;                                         // one trail cell is 2 x 2 CSS pixels
+  const SENSE_ANGLE = 0.785, TURN = 0.785, SENSE_DIST = 12, STEP = 1.0, DEPOSIT = 5, DECAY = 0.9;   // Jones's 45 degree sensors
+  const PERSONAL_R = 24;                                  // personal space, in cells (about 48 px)
+
+  let gw = 0, gh = 0, trail, tmp, person, signal, agents, occ, n = 0;
+  let img, off, octx, dark = false, paperRGB = [255, 255, 255];
+  let pointer = null, pointerCell = null, poles = [], walker = { x: 0, y: 0, a: 0 };
   let running = false, visible = false, raf = 0, frame = 0;
 
   /* ---------- set up ---------- */
-  function colours() {
-    const cs = getComputedStyle(root);
-    paper = cs.getPropertyValue('--paper').trim() || '#fff';
-    ink = cs.getPropertyValue('--ink').trim() || '#1A1916';
-    dark = root.getAttribute('data-theme') === 'dark';
-  }
-  function resize() {
+  function setup() {
     const r = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = r.width; H = r.height;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    colours();
-    const n = Math.max(6, Math.round(W * H / 26000));
-    agents = Array.from({ length: n }, (_, i) => agent(i));
-    walker = { x: W * 0.2, y: H * 0.5, a: 0 };
-    poles = poles.filter((p) => p.x < W && p.y < H);
-    if (still.matches) paintStill(); else if (!running) drawOnce();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    gw = Math.max(40, Math.round(r.width / CELL)); gh = Math.max(30, Math.round(r.height / CELL));
+    trail = [0, 1, 2].map(() => new Float32Array(gw * gh));
+    tmp = new Float32Array(gw * gh); person = new Float32Array(gw * gh); signal = new Float32Array(gw * gh);
+    n = Math.round(gw * gh * 0.14);                       // about one agent per 7 cells
+    agents = new Float32Array(n * 4);                     // x, y, heading, kind
+    occ = new Uint8Array(gw * gh);                        // Jones: only one agent per cell
+    for (let i = 0; i < n; i++) {
+      const k = i % 3, a = Math.random() * 6.283, rad = Math.random() * gh * 0.35;
+      agents[i * 4] = gw * (0.2 + 0.3 * k) + Math.cos(a) * rad * 1.4; agents[i * 4 + 1] = gh * 0.5 + Math.sin(a) * rad;
+      agents[i * 4 + 2] = Math.random() * 6.283; agents[i * 4 + 3] = k;
+      agents[i * 4] = ((agents[i * 4] % gw) + gw) % gw; agents[i * 4 + 1] = ((agents[i * 4 + 1] % gh) + gh) % gh;
+      occ[(agents[i * 4 + 1] | 0) * gw + (agents[i * 4] | 0)] = 1;
+    }
+    off = document.createElement('canvas'); off.width = gw; off.height = gh;
+    octx = off.getContext('2d'); img = octx.createImageData(gw, gh);
+    walker = { x: -10, y: gh * 0.55, a: 0 };
+    poles = poles.filter((p) => p.x < gw && p.y < gh);
+    theme();
+    if (still.matches) settle(); else { for (let i = 0; i < 160; i++) step(); render(); }
   }
-  function agent(i) {
-    const robot = i % 3 === 2;
-    return {
-      x: Math.random() * W, y: Math.random() * H, a: Math.random() * 6.283,
-      v: robot ? 0.9 : 1.6, vNow: 0, robot, hue: HUES[i % HUES.length],
-      seed: Math.random() * 1000, yieldT: 0, trail: [],
-    };
+  function theme() {
+    dark = root.getAttribute('data-theme') === 'dark';
+    const m = (getComputedStyle(root).getPropertyValue('--paper').trim()).match(/^#?([0-9a-f]{6})$/i);
+    paperRGB = m ? [0, 2, 4].map((o) => parseInt(m[1].substr(o, 2), 16)) : (dark ? [21, 18, 14] : [255, 255, 255]);
   }
-  function clear() { ctx.clearRect(0, 0, W, H); }
-  const TRAIL = 150;                               // how many steps of each line stay on the ground
-  let steps = [];                                  // footprints: {x, y, a, age}
 
-  /* ---------- one step of the world ---------- */
+  /* ---------- one step: sense, turn, move, deposit (Jones 2010) ---------- */
+  const at = (f, x, y) => { x |= 0; y |= 0; if (x < 0) x += gw; else if (x >= gw) x -= gw; if (y < 0) y += gh; else if (y >= gh) y -= gh; return f[y * gw + x]; };
+  function sense(k, x, y) {
+    // own kind pulls, the other two push a little, the person pushes a lot, a pole pulls everyone
+    return at(trail[k], x, y) - 0.22 * (at(trail[(k + 1) % 3], x, y) + at(trail[(k + 2) % 3], x, y))
+         - 9 * at(person, x, y) + 1.4 * at(signal, x, y);
+  }
   function step() {
     frame++;
-
-    const person = pointer || wander();
-    footsteps(person);
-
-    for (const g of agents) {
-      // drift: each one has its own slow, smooth wish to turn
-      let turn = Math.sin(frame * 0.012 + g.seed) * 0.018 + Math.sin(frame * 0.031 + g.seed * 2) * 0.01;
-      let speed = g.v;
-      // the person: slow down, turn away, show the green light
-      const dx = g.x - person.x, dy = g.y - person.y, d = Math.hypot(dx, dy);
-      if (d < PERSONAL * 1.6) {
-        const away = Math.atan2(dy, dx);
-        turn += angleTo(g.a, away) * 0.09 * (1 - d / (PERSONAL * 1.6));
-        speed *= Math.max(0.18, d / (PERSONAL * 1.6));
-        g.yieldT = Math.min(1, g.yieldT + 0.08);
-      } else g.yieldT = Math.max(0, g.yieldT - 0.02);
-      // smart poles: traffic swings round them in an orbit
-      for (const p of poles) {
-        const ex = g.x - p.x, ey = g.y - p.y, e = Math.hypot(ex, ey);
-        if (e < 150) {
-          const tangent = Math.atan2(ey, ex) + (p.dir * Math.PI) / 2;
-          const pull = (e - 62) / 150;                                     // settle at about 62 px out
-          turn += angleTo(g.a, tangent - pull * p.dir) * 0.07 * (1 - e / 150);
-          p.busy = Math.min(1, p.busy + 0.02);
-        }
+    stamp();
+    for (let i = 0; i < n; i++) {
+      const o = i * 4; let x = agents[o], y = agents[o + 1], h = agents[o + 2]; const k = agents[o + 3];
+      const F = sense(k, x + Math.cos(h) * SENSE_DIST, y + Math.sin(h) * SENSE_DIST);
+      const L = sense(k, x + Math.cos(h - SENSE_ANGLE) * SENSE_DIST, y + Math.sin(h - SENSE_ANGLE) * SENSE_DIST);
+      const R = sense(k, x + Math.cos(h + SENSE_ANGLE) * SENSE_DIST, y + Math.sin(h + SENSE_ANGLE) * SENSE_DIST);
+      if (F > L && F > R) { /* keep going */ }
+      else if (F < L && F < R) h += (Math.random() < 0.5 ? -1 : 1) * TURN;
+      else if (L > R) h -= TURN; else if (R > L) h += TURN;
+      // Reynolds: inside someone's personal space, steer straight away from them
+      if (pointerCell && at(person, x, y) > 0.05) {
+        let d = Math.atan2(y - pointerCell.y, x - pointerCell.x) - h; d = Math.atan2(Math.sin(d), Math.cos(d)); h += d * 0.35;
       }
-      g.a += turn;
-      g.vNow += (speed - g.vNow) * 0.08;
-      g.x += Math.cos(g.a) * g.vNow; g.y += Math.sin(g.a) * g.vNow;
-      // leave on one side, come back on the other; a break in the line marks the jump
-      let wrapped = false;
-      if (g.x < -10) { g.x = W + 10; wrapped = true; } else if (g.x > W + 10) { g.x = -10; wrapped = true; }
-      if (g.y < -10) { g.y = H + 10; wrapped = true; } else if (g.y > H + 10) { g.y = -10; wrapped = true; }
-      g.trail.push(wrapped ? null : { x: g.x, y: g.y, y2: g.yieldT });
-      if (g.trail.length > TRAIL) g.trail.shift();
+      h += (Math.random() - 0.5) * 0.12;                 // a little wobble keeps the network alive
+      let nx = x + Math.cos(h) * STEP, ny = y + Math.sin(h) * STEP;
+      if (nx < 0) nx += gw; else if (nx >= gw) nx -= gw;
+      if (ny < 0) ny += gh; else if (ny >= gh) ny -= gh;
+      const from = (y | 0) * gw + (x | 0), to = (ny | 0) * gw + (nx | 0);
+      if (to !== from && occ[to]) { agents[o + 2] = Math.random() * 6.283; continue; }   // blocked: stay, face somewhere new
+      occ[from] = 0; occ[to] = 1;
+      agents[o] = nx; agents[o + 1] = ny; agents[o + 2] = h;
+      trail[k][to] += DEPOSIT;
     }
-    for (const p of poles) p.busy = Math.max(0, p.busy - 0.01);
-    for (const f of steps) f.age++;
-    steps = steps.filter((f) => f.age < 900);
+    for (const f of trail) spread(f);
+    for (let i = 0; i < person.length; i++) person[i] *= 0.8;
   }
-  function render() {
-    clear();
-    for (const f of steps) footprint(f);
-    for (const g of agents) ribbon(g);
-    for (const p of poles) drawPole(p);
-  }
-  const angleTo = (a, b) => { let d = (b - a) % 6.283; if (d > 3.1416) d -= 6.283; if (d < -3.1416) d += 6.283; return d; };
-
-  /* ---------- drawing ---------- */
-  function ribbon(g) {
-    const t = g.trail, n = t.length, sat = dark ? 72 : 66, lum = dark ? 62 : 52;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (let k = 1; k < n; k++) {
-      const a = t[k - 1], b = t[k]; if (!a || !b) continue;
-      const life = k / n;                                   // 0 = oldest, 1 = the vehicle itself
-      const h = g.hue + (GO - g.hue) * b.y2 * 0.9;          // the line turns green where it gave way
-      ctx.strokeStyle = `hsla(${h},${sat}%,${lum}%,${life * life * (dark ? 0.9 : 0.8)})`;
-      ctx.lineWidth = (g.robot ? 1.4 : 2.2) + (g.robot ? 1.2 : 2.6) * life;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  function spread(f) {                                    // 3 x 3 blur and fade: "diffuse and decay"
+    for (let y = 0; y < gh; y++) {
+      const up = ((y - 1 + gh) % gh) * gw, me = y * gw, dn = ((y + 1) % gh) * gw;
+      for (let x = 0; x < gw; x++) {
+        const l = x ? x - 1 : gw - 1, r = x < gw - 1 ? x + 1 : 0;
+        tmp[me + x] = (f[up + l] + f[up + x] + f[up + r] + f[me + l] + f[me + x] + f[me + r] + f[dn + l] + f[dn + x] + f[dn + r]) * (DECAY / 9);
+      }
     }
-    const head = t[n - 1]; if (!head) return;
-    if (g.yieldT > 0.2) {                                   // the "after you" light
-      ctx.fillStyle = `hsla(${GO},80%,${dark ? 62 : 46}%,${0.22 * g.yieldT})`;
-      ctx.beginPath(); ctx.arc(head.x, head.y, 7 + 7 * g.yieldT, 0, 6.283); ctx.fill();
-    }
-    ctx.fillStyle = `hsl(${g.hue + (GO - g.hue) * g.yieldT},${sat}%,${lum - 8}%)`;
-    ctx.beginPath(); ctx.arc(head.x, head.y, g.robot ? 2.6 : 3.8, 0, 6.283); ctx.fill();
-  }
-  function footsteps(p) {
-    if (!lastStep) { lastStep = { x: p.x, y: p.y }; return; }
-    const d = Math.hypot(p.x - lastStep.x, p.y - lastStep.y);
-    if (d < 20) return;
-    const a = Math.atan2(p.y - lastStep.y, p.x - lastStep.x), side = (stepSide = -stepSide) * 5.5;
-    steps.push({ x: p.x + Math.cos(a + Math.PI / 2) * side, y: p.y + Math.sin(a + Math.PI / 2) * side, a, age: 0 });
-    lastStep = { x: p.x, y: p.y };
-  }
-  function footprint(f) {
-    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a);
-    ctx.fillStyle = ink; ctx.globalAlpha = (dark ? 0.7 : 0.55) * (1 - f.age / 900);
-    ctx.beginPath(); ctx.ellipse(1, 0, 4.6, 2.5, 0, 0, 6.283); ctx.fill();               // sole
-    ctx.beginPath(); ctx.ellipse(-5.4, 0, 2, 1.9, 0, 0, 6.283); ctx.fill();              // heel
-    ctx.restore(); ctx.globalAlpha = 1;
-  }
-  function drawPole(p) {
-    const h = GO + (40 - GO) * p.busy;                     // green when the way is clear, amber when traffic is near
-    ctx.fillStyle = `hsla(${h},75%,55%,${0.12 + 0.1 * Math.sin(frame / 20)})`; ctx.beginPath(); ctx.arc(p.x, p.y, 20, 0, 6.283); ctx.fill();
-    ctx.fillStyle = paper; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 6.283); ctx.fill();
-    ctx.strokeStyle = `hsla(${h},75%,${dark ? 62 : 44}%,0.95)`; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, 6.283); ctx.stroke();
-    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, 6.283); ctx.fill();
+    f.set(tmp);
   }
 
-  /* ---------- when nobody is here, someone still crosses ---------- */
-  function wander() {
-    walker.a += Math.sin(frame * 0.01) * 0.02;
-    walker.x += Math.cos(walker.a) * 0.55; walker.y += Math.sin(walker.a * 0.7) * 0.25;
-    if (walker.x > W + 20) { walker.x = -20; walker.y = H * (0.3 + Math.random() * 0.4); lastStep = null; }
-    if (walker.y < 20 || walker.y > H - 20) walker.a = -walker.a;
+  /* ---------- the person and the poles write into their own fields ---------- */
+  function stamp() {
+    pointerCell = pointer || wander();
+    disc(person, pointerCell.x, pointerCell.y, PERSONAL_R);
+    signal.fill(0);
+    for (const p of poles) ring(signal, p.x, p.y, 16, 2.2);
+  }
+  function disc(f, cx, cy, r) {
+    for (let y = Math.max(0, (cy - r) | 0); y <= Math.min(gh - 1, (cy + r) | 0); y++)
+      for (let x = Math.max(0, (cx - r) | 0); x <= Math.min(gw - 1, (cx + r) | 0); x++) {
+        const d = Math.hypot(x - cx, y - cy); if (d <= r) f[y * gw + x] = Math.max(f[y * gw + x], 1 - (d / r) ** 3);
+      }
+  }
+  function ring(f, cx, cy, r, v) {
+    for (let a = 0; a < 6.283; a += 0.05) {
+      const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
+      if (x >= 0 && x < gw && y >= 0 && y < gh) f[y * gw + x] = v;
+    }
+  }
+  function wander() {                                     // when nobody is here, someone still crosses
+    walker.a += Math.sin(frame * 0.013) * 0.02;
+    walker.x += 0.22; walker.y += Math.sin(walker.a) * 0.12;
+    if (walker.x > gw + 10) { walker.x = -10; walker.y = gh * (0.3 + Math.random() * 0.4); }
     return walker;
   }
 
+  /* ---------- draw: the three trail fields as ink on paper ---------- */
+  function render() {
+    const d = img.data, cols = KINDS.map((k) => (dark ? k.dark : k.light)), [pr, pg, pb] = paperRGB;
+    for (let i = 0, j = 0; i < gw * gh; i++, j += 4) {
+      let r = pr, g = pg, b = pb;
+      for (let k = 0; k < 3; k++) {
+        const v = trail[k][i]; if (v < 0.02) continue;
+        const a = 0.96 * (1 - Math.exp(-v * 0.075));                // dense lanes are rich, thin ones pale
+        r += (cols[k][0] - r) * a; g += (cols[k][1] - g) * a; b += (cols[k][2] - b) * a;
+      }
+      const s = signal[i];
+      if (s > 0) { const a = Math.min(1, s * 0.45); r += ((dark ? 120 : 30) - r) * a; g += ((dark ? 230 : 140) - g) * a; b += ((dark ? 150 : 80) - b) * a; }
+      d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+    if (pointerCell) {                                    // the person: a small mark at the centre of the clearing
+      const sx = canvas.width / gw, x = pointerCell.x * sx, y = pointerCell.y * (canvas.height / gh), u = sx / CELL;
+      ctx.strokeStyle = dark ? 'rgba(236,230,215,.55)' : 'rgba(26,25,22,.4)'; ctx.lineWidth = 1.2 * u;
+      ctx.beginPath(); ctx.arc(x, y, 5 * u, 0, 6.283); ctx.stroke();
+      ctx.fillStyle = dark ? 'rgba(236,230,215,.8)' : 'rgba(26,25,22,.65)';
+      ctx.beginPath(); ctx.arc(x, y, 1.8 * u, 0, 6.283); ctx.fill();
+    }
+  }
+
   /* ---------- the visitor ---------- */
-  const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  canvas.addEventListener('pointermove', (e) => { if (!pointer) lastStep = null; pointer = local(e); start(); });
-  canvas.addEventListener('pointerleave', () => { pointer = null; lastStep = null; });
+  const cell = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * gw, y: (e.clientY - r.top) / r.height * gh }; };
+  canvas.addEventListener('pointermove', (e) => { pointer = cell(e); start(); });
+  canvas.addEventListener('pointerleave', () => { pointer = null; });
   canvas.addEventListener('pointerdown', (e) => {
-    const p = local(e);
-    poles.push({ x: p.x, y: p.y, dir: poles.length % 2 ? -1 : 1, busy: 0 });
-    if (poles.length > 3) poles.shift();
-    if (still.matches) paintStill(); else start();
+    poles.push(cell(e)); if (poles.length > 3) poles.shift();
+    if (still.matches) settle(); else start();
   });
 
   /* ---------- run only while it can be seen ---------- */
   function loop() { step(); step(); render(); raf = running ? requestAnimationFrame(loop) : 0; }
-  function drawOnce() { for (let i = 0; i < 200; i++) step(); render(); }
-  function paintStill() {                                // motion off: settle the scene, then show it once
-    clear(); pointer = null;
-    if (!poles.length) poles.push({ x: W * 0.62, y: H * 0.5, dir: 1, busy: 0 });
-    for (let i = 0; i < 400; i++) step();
+  function settle() {
+    pointer = null; if (!poles.length) poles.push({ x: gw * 0.66, y: gh * 0.5 });
+    for (let i = 0; i < 420; i++) step();
     render();
   }
   function start() { if (!still.matches && visible && !document.hidden && !running) { running = true; raf = requestAnimationFrame(loop); } }
   function stop() { running = false; cancelAnimationFrame(raf); }
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(canvas);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-  still.addEventListener('change', () => { stop(); resize(); start(); });
-  new MutationObserver(() => { colours(); render(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  let rw = 0; new ResizeObserver((es) => { const w = es[0].contentRect.width; if (Math.abs(w - rw) > 2) { rw = w; resize(); } }).observe(canvas);
+  still.addEventListener('change', () => { stop(); setup(); start(); });
+  new MutationObserver(() => { theme(); render(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  let rw = 0; new ResizeObserver((es) => { const w = es[0].contentRect.width; if (Math.abs(w - rw) > 2) { rw = w; stop(); setup(); start(); } }).observe(canvas);
 })();
