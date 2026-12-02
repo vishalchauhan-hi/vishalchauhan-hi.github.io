@@ -338,6 +338,8 @@ html #research .rs-signal-pulse { display: none; }
 .street .bot-lamp { fill: #fff3c9; stroke: #b9a55e; stroke-width: .3; }
 .street .bot-tail { fill: #d9502f; }
 .street .bot-flag { fill: #e8743b; }
+.street .bot-wifi-dot { fill: var(--ehmi); }
+.street .bot-wifi .pencil.signal { stroke-width: .9; stroke-linecap: round; }
 .street .bot-shadow { fill: #1a1916; opacity: .18; }
 [data-theme="dark"] .street .bot-shell { fill: #3a3832; }
 [data-theme="dark"] .street .bot-base, [data-theme="dark"] .street .bot-tyre { fill: #121110; }
