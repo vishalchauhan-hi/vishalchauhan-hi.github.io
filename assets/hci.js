@@ -716,7 +716,7 @@
        It keeps a straight line and only steps aside, slowing down, when it
        passes close to someone; if you stand right in front of it, it stops.
        Reduced motion: it stands still by the crossing. */
-    var gBot = el('g', { 'class': 'st-bot ar-hri' }), gBotFlag, botPaths, botSpin, botSignal, BOT_V = 30, BOT_S = 0.92, BOT_LINE = 50;
+    var gBot = el('g', { 'class': 'st-bot ar-hri' }), gBotFlag, botPaths, botSpin, botSignal, botWaves, BOT_V = 30, BOT_S = 0.92, BOT_LINE = 50;
     var BOT_PEOPLE = [[361, 47], [636, 46]];          // the waiter, the parent and child: it gives them room
     svg.insertBefore(gBot, gCar);
     function drawBot() {
@@ -740,7 +740,10 @@
         gBotFlag = el('g', {}, gBot);
         el('path', { 'class': 'bot-flag', d: 'M6.2 -26.5L10.6 -25.2L6.1 -23.6Z' }, gBotFlag);
         el('path', { 'class': 'pencil soft', d: 'M6.2 -26.5L10.6 -25.2L6.1 -23.6' }, gBotFlag);
-        botSignal = el('path', { 'class': 'pencil signal', d: 'M-9.6 -9.6q-2.2 3 0 6M-12.6 -11q-3.2 4.4 0 8.8' }, gBot);
+        // a Wi-Fi sign at its front: it is talking to the people it passes or waits for
+        botSignal = el('g', { 'class': 'bot-wifi' }, gBot);
+        el('circle', { 'class': 'bot-wifi-dot', cx: -8.6, cy: -7.4, r: 0.75 }, botSignal);
+        botWaves = ['M-10.2 -9.0A2.2 2.2 0 0 0 -10.2 -5.8', 'M-11.4 -10.2A4.0 4.0 0 0 0 -11.4 -4.6', 'M-12.7 -11.5A5.8 5.8 0 0 0 -12.7 -3.3'].map(function (d) { return el('path', { 'class': 'pencil signal', d: d }, botSignal); });
       }
       for (var i = 0; i < 2; i++) botPaths[i].setAttribute('d', d[i]);
     }
@@ -1203,6 +1206,7 @@
         bot.swayV += (-bot.sway * 60 - bot.swayV * 5 + acc * 0.9) * dt;
         bot.sway += bot.swayV * dt;
         bot.wait = blockedBot && bot.v < 5;
+        bot.talk = bot.wait || slow > 0.12;                // close to someone: it lets them know it has seen them
         bot.x -= bot.v * dt;
         bot.roll -= bot.v * dt / (2.2 * BOT_S);
         if (bot.x < -30) { bot = null; nextBot = t + 6 + Math.random() * 6; }
@@ -1306,7 +1310,11 @@
         });
         botSpin.setAttribute('d', sd);
         gBotFlag.setAttribute('transform', 'rotate(' + f(Math.max(-14, Math.min(14, bot.sway))) + ' 5.4 -12.8)');
-        show(botSignal, bot.wait);
+        show(botSignal, !!bot.talk);
+        if (bot.talk) {                                  // the waves light up one after another, then start again
+          var lit = reduceMotion ? 3 : Math.floor(t * 3.2) % 4;
+          botWaves.forEach(function (w, k) { w.setAttribute('opacity', k < lit ? 1 : 0.15); });
+        }
         gBot.setAttribute('transform', 'translate(' + f(bot.x) + ' ' + f(BOT_LINE + bot.dy) + ') scale(' + BOT_S + ')');
         if (gBot.style.display) gBot.style.display = '';
       } else if (gBot.style.display !== 'none') gBot.style.display = 'none';
