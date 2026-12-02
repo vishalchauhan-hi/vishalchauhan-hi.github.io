@@ -35,7 +35,7 @@
   <link rel="canonical" href="https://vishalchauhan-hi.github.io/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="assets/style.css?v=27d68a53" />
+  <link rel="stylesheet" href="assets/style.css?v=b243980b" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" /></noscript>
   <link rel="stylesheet" href="assets/hci.css?v=a974c4d6" />
@@ -1613,11 +1613,19 @@
     <section id="who-goes-first">
       <div class="container">
         <p class="section-eyebrow">Shared space</p>
-        <h2>Who goes first?</h2>
-        <p class="make-lede">A drawing of a street that is never finished. Every line is someone’s path through a shared space, all following one flow and never colliding. Move through it and the paths being drawn bend around you, leaving your way open. Tap to plant a smart pole, and they curve around it.</p>
+        <h2>Write with the street.</h2>
+        <p class="make-lede">Type a word. Hundreds of paths, each following the flow of a shared street and never touching another, draw it for you. Inside the letters they turn and trace the shape like contour lines. Outside they keep flowing and bend around it. Move through the drawing and the paths make way for you.</p>
         <figure class="shared-space">
-          <canvas role="img" aria-label="A pen drawing of a street that draws itself: many fine coloured lines flow side by side without crossing. Lines bend around the pointer, and around any smart pole placed with a tap."></canvas>
-          <figcaption>move to walk · tap to place a pole · after Tyler Hobbs’s flow fields and Anders Hoff’s sand lines</figcaption>
+          <canvas role="img" aria-label="A pen drawing that draws itself: fine lines flow across the panel, and inside the shape of a word they curve in coloured contour rings, so the word appears out of many separate paths."></canvas>
+          <figcaption>
+            <form class="shared-space-form" autocomplete="off">
+              <label for="street-word" class="visually-hidden">Your word</label>
+              <input id="street-word" type="text" maxlength="18" placeholder="type a word" spellcheck="false" />
+              <button type="submit">Draw it</button>
+              <button type="button" class="shared-space-save" hidden>Save image</button>
+            </form>
+            <span>after Tyler Hobbs’s flow fields, Borgefors’s distance transform and Anders Hoff’s sand lines</span>
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -1786,7 +1794,7 @@
   <!-- ============ FUTURE TOKYO — interactive About sketch ============ -->
 <script src="assets/nav.js?v=1904efb0" defer></script>
 <script src="assets/terrain.js?v=a353dcf4" defer></script>
-<script src="assets/shared-space.js?v=eefea828" defer></script>
+<script src="assets/shared-space.js?v=23e4f4a0" defer></script>
 <script src="assets/research-sketch.js?v=2edea209" defer></script>
 </body>
 </html>

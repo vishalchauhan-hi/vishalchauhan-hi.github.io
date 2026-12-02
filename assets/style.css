@@ -1375,5 +1375,21 @@ h3 { letter-spacing: -0.016em; }
   box-shadow: 0 26px 50px -40px rgba(40, 30, 20, .45);
   cursor: crosshair; touch-action: pan-y;
 }
-.shared-space figcaption { margin-top: .7rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); }
+.shared-space figcaption { margin-top: .9rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.4rem; }
+.shared-space figcaption > span { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+.shared-space-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.shared-space-form input {
+  font: inherit; font-size: 1rem; padding: .55rem .9rem; width: 13rem; max-width: 100%;
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); color: var(--ink);
+}
+.shared-space-form input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; border-color: var(--accent); }
+.shared-space-form button {
+  font: inherit; font-size: .92rem; font-weight: 500; padding: .55rem 1.1rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
+}
+.shared-space-form button.shared-space-save { background: transparent; color: var(--ink); border-color: var(--rule); }
+.shared-space-form button:hover { opacity: .85; }
+.shared-space-form [hidden] { display: none; }
 @media (max-width: 600px) { .shared-space canvas { height: 300px; border-radius: 14px; } }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
