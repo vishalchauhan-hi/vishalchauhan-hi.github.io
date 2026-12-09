@@ -118,6 +118,33 @@
     }
     .skills-grid dd { margin: 0; padding: 0.4rem 0; color: var(--ink-soft); border-bottom: 1px solid var(--rule-soft); }
     .skills-grid dd:last-of-type { border-bottom: 0; }
+    /* roles at a glance */
+    .cv-tl { margin: 1.2rem 0 1.6rem; }
+    .cv-tl-title { font-family: var(--mono); font-size: .78rem; letter-spacing: .03em; color: var(--ink-faint); margin: 0 0 .6rem; }
+    .cv-tl-axis, .cv-tl-row { display: grid; grid-template-columns: minmax(0, 19.5rem) 1fr; gap: 1rem; align-items: center; }
+    .cv-tl-years { position: relative; height: 1.2rem; font-family: var(--mono); font-size: .72rem; color: var(--ink-faint); }
+    .cv-tl-years span { position: absolute; top: 0; transform: translateX(-50%); }
+    .cv-tl-rows { list-style: none; margin: 0; padding: 0; }
+    .cv-tl-row { padding: .32rem 0; }
+    .cv-tl-label { font-size: .88rem; line-height: 1.3; }
+    .cv-tl-label strong { display: block; color: var(--ink); font-weight: 600; }
+    .cv-tl-label span { color: var(--ink-faint); font-size: .82rem; }
+    .cv-tl-track { position: relative; align-self: stretch; min-height: 1.1rem;
+      background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 12.5%); border-right: 1px solid var(--rule); }
+    .cv-tl-bar { position: absolute; top: 50%; height: 1.15rem; margin-top: -.575rem; min-width: 6px; box-sizing: border-box;
+      border: 1.5px solid var(--ink); border-radius: 2px;
+      background: repeating-linear-gradient(-45deg, #3f6fb5 0 2.4px, var(--paper) 2.4px 5px); }
+    .cv-tl-row.is-now .cv-tl-bar { border-right-style: dashed; }
+    .cv-tl-row.is-main .cv-tl-bar { background: repeating-linear-gradient(-45deg, #d9a91f 0 2.4px, var(--paper) 2.4px 5px); }
+    .cv-tl-row.is-main .cv-tl-label strong { color: var(--accent); }
+    [data-theme="dark"] .cv-tl-row.is-main .cv-tl-bar { background: repeating-linear-gradient(-45deg, #e8c34e 0 2.4px, var(--paper) 2.4px 5px); }
+    [data-theme="dark"] .cv-tl-bar { background: repeating-linear-gradient(-45deg, #7fa3d8 0 2.4px, var(--paper) 2.4px 5px); }
+    @media (max-width: 600px) {
+      .cv-tl-axis, .cv-tl-row { grid-template-columns: 1fr; gap: .25rem; }
+      .cv-tl-axis > div:first-child { display: none; }
+      .cv-tl-years { font-size: .64rem; }
+      .cv-tl-row { padding: .45rem 0; }
+    }
     @media (max-width: 600px) {
       .cv-entry, .skills-grid { grid-template-columns: 1fr; gap: 0.2rem; }
     }
@@ -245,6 +272,58 @@
         <!-- ============ EXPERIENCE ============ -->
         <div class="cv-section">
           <h2>Experience</h2>
+
+          <!-- roles at a glance: one bar per role on a 2019–2026 time line -->
+          <figure class="cv-tl">
+            <figcaption class="cv-tl-title">Roles at a glance, 2019–2026</figcaption>
+            <div class="cv-tl-axis" aria-hidden="true"><div></div><div class="cv-tl-years"><span style="left:6.25%">2019</span><span style="left:18.75%">2020</span><span style="left:31.25%">2021</span><span style="left:43.75%">2022</span><span style="left:56.25%">2023</span><span style="left:68.75%">2024</span><span style="left:81.25%">2025</span><span style="left:93.75%">2026</span></div></div>
+            <ol class="cv-tl-rows">
+            <li class="cv-tl-row">
+              <div class="cv-tl-label"><strong>NTU, Singapore</strong><span>Research Exchange · Aug 2019 – Dec 2020</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:7.29%;width:17.71%"></span></div>
+            </li>
+            <li class="cv-tl-row">
+              <div class="cv-tl-label"><strong>ispace, inc.</strong><span>Spacecraft Operations Intern · Jul – Sep 2022</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:43.75%;width:3.12%"></span></div>
+            </li>
+            <li class="cv-tl-row">
+              <div class="cv-tl-label"><strong>RIKEN, Tensor Learning Team</strong><span>Research Intern · Jan – Jun 2023</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:50.00%;width:6.25%"></span></div>
+            </li>
+            <li class="cv-tl-row">
+              <div class="cv-tl-label"><strong>Zeroney.ai</strong><span>Technical Advisor · Jun 2023 – Sep 2024</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:55.21%;width:16.67%"></span></div>
+            </li>
+            <li class="cv-tl-row">
+              <div class="cv-tl-label"><strong>The University of Tokyo</strong><span>IST Research Assistant · Jan 2024 – Sep 2026</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:62.50%;width:34.38%"></span></div>
+            </li>
+            <li class="cv-tl-row">
+              <div class="cv-tl-label"><strong>NTNU, Norway</strong><span>Visiting Researcher · Aug – Sep 2024</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:69.79%;width:2.08%"></span></div>
+            </li>
+            <li class="cv-tl-row">
+              <div class="cv-tl-label"><strong>Araya, Visionary Lab</strong><span>Assistant, Advanced AI Development · Dec 2024 – Mar 2025</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:73.96%;width:4.17%"></span></div>
+            </li>
+            <li class="cv-tl-row is-now">
+              <div class="cv-tl-label"><strong>TIER IV (Autoware)</strong><span>Autonomous Driving Engineer · Dec 2024 – present</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:73.96%;width:26.04%"></span></div>
+            </li>
+            <li class="cv-tl-row">
+              <div class="cv-tl-label"><strong>AIST, Embodied AI Research Team</strong><span>Research Assistant · Jul – Sep 2026</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:93.75%;width:3.12%"></span></div>
+            </li>
+            <li class="cv-tl-row is-now is-main">
+              <div class="cv-tl-label"><strong>The University of Tokyo</strong><span>Assistant Professor · Oct 2026 – present</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:96.88%;width:3.12%"></span></div>
+            </li>
+            <li class="cv-tl-row is-now">
+              <div class="cv-tl-label"><strong>AIST, Embodied AI team</strong><span>Collaborative Researcher · Dec 2026 – present</span></div>
+              <div class="cv-tl-track"><span class="cv-tl-bar" style="left:98.96%;width:1.04%"></span></div>
+            </li>
+            </ol>
+          </figure>
 
           <div class="cv-entry">
             <div class="cv-when">Dec 2026 – present</div>
