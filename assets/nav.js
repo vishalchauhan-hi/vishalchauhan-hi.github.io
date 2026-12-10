@@ -12,3 +12,17 @@
   var y = String(new Date().getFullYear());
   document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = y; });
 })();
+
+/* Links to other websites open in a new tab, so this site stays open behind
+   them. Links within this site, and email links, open as usual. */
+(function () {
+  document.querySelectorAll('a[href]').forEach(function (a) {
+    var url;
+    try { url = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
+    if (!/^https?:$/.test(url.protocol) || url.host === location.host || a.hasAttribute('download')) return;
+    a.target = '_blank';
+    var rel = (a.getAttribute('rel') || '').split(/\s+/).filter(Boolean);
+    if (rel.indexOf('noopener') < 0) rel.push('noopener');
+    a.setAttribute('rel', rel.join(' '));
+  });
+})();
