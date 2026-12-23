@@ -1,0 +1,48 @@
+/* the 3D street page */
+.s3-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.s3 { position: relative; height: calc(100svh - 64px); min-height: 460px; overflow: hidden; background: #fbf8f1; user-select: none; -webkit-user-select: none; }
+.s3 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#s3-canvas { touch-action: none; cursor: grab; outline: none; opacity: 0; transition: opacity .6s; }
+#s3-canvas:active { cursor: grabbing; }
+.s3.ready #s3-canvas { opacity: 1; }
+#s3-canvas:focus-visible { box-shadow: inset 0 0 0 3px #fff8; }
+#s3-over { pointer-events: none; }
+.s3-load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .8rem; transition: opacity .5s; }
+.s3-load p { margin: 0; font: 600 1.7rem Caveat, cursive; color: #3a3a3f; }
+.s3-load i { width: 200px; height: 3px; background: #0002; overflow: hidden; border-radius: 2px; }
+.s3-load b { display: block; height: 100%; background: #3a3a3f; transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.s3.ready .s3-load, .s3.failed .s3-load { opacity: 0; pointer-events: none; }
+.s3-fail { display: none; position: absolute; inset: 0; margin: auto; height: fit-content; text-align: center; padding: 2rem; color: #1d1d1f; }
+.s3-fail a { color: inherit; }
+.s3.failed .s3-fail { display: block; }
+.s3.failed .s3-tools, .s3.failed .s3-note, .s3.failed .s3-stick { display: none; }
+.s3-note { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); margin: 0; max-width: calc(100% - 2rem); padding: .1rem .9rem .2rem; border-radius: 10px; background: rgba(255, 253, 247, .92); color: #26262a; font: 600 1.45rem/1.25 Caveat, cursive; text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.s3.ready .s3-note { opacity: 1; }
+.s3-tools { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; gap: .6rem; padding: 0 1rem; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.s3.ready .s3-tools { opacity: 1; }
+.s3-group { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: rgba(18, 20, 24, .82); color: #fff; pointer-events: auto; }
+.s3-group span { padding: 0 .35rem 0 .6rem; font-size: .8rem; color: #ffffffb8; white-space: nowrap; }
+.s3-group button { min-height: 36px; padding: 0 .75rem; border: 0; border-radius: 8px; background: none; color: #fff; font: 500 .88rem/1 var(--sans); cursor: pointer; }
+.s3-group button:hover { background: #ffffff1f; }
+.s3-group button[aria-pressed="true"] { background: #fff; color: #16181c; }
+.s3-group button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.s3-stick { display: none; position: absolute; left: 20px; bottom: 164px; width: 112px; height: 112px; border-radius: 50%; background: rgba(18, 20, 24, .34); border: 1.5px solid #fff9; touch-action: none; }
+.s3-stick i { position: absolute; inset: 32px; border-radius: 50%; background: #fffd; pointer-events: none; }
+.s3-about { padding: 2rem 0 2.5rem; }
+.s3-about p { max-width: 68ch; margin: 0 0 1rem; }
+.s3-about .s3-credit { font-size: .85rem; color: var(--ink-faint); }
+@media (pointer: coarse) { .s3-stick { display: block; } }
+@media (max-width: 900px) {
+  .s3-tools { flex-wrap: wrap; gap: .4rem; bottom: 10px; padding: 0 .5rem; }
+  .s3-group button { min-height: 40px; padding: 0 .6rem; }
+  .s3-note { top: 12px; bottom: auto; width: max-content; font-size: 1.3rem; }
+}
+@media (max-width: 560px) {
+  .s3 { height: calc(100svh - 92px); }
+  .s3-group { flex-wrap: wrap; }
+  .s3-group span { flex-basis: 100%; padding: .1rem .5rem 0; font-size: .74rem; }
+  .s3-group button { padding: 0 .5rem; font-size: .84rem; }
+  .s3-group:last-child { align-self: flex-end; }
+  .s3-stick { bottom: 212px; left: 12px; width: 100px; height: 100px; }
+}
+@media (prefers-reduced-motion: reduce) { .s3 * { transition: none !important; } }
