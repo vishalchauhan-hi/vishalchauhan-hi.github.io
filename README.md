@@ -209,7 +209,7 @@ cv.html             Curriculum vitae
 photo.jpg           Portrait
 assets/style.css    Site-wide design: colours, type, layout (light + dark)
 assets/hci.css      Styles for the street, pole teardown, papers and photos
-assets/street3d/    The 3D street: world.js (buildings), life.js (cars, pole, who walks where), people.js (faces, habits), wonders.js (flying person, air taxi, drone, cyclist, dog, companion robot), look.js (light), main.js (controls)
+assets/street3d/    The 3D street: world.js (buildings), life.js (cars, pole, who walks where), people.js (faces, habits), suit.js (the flight suit; its shapes come from scripts/flight-suit), wonders.js (flying person, air taxi, drone, cyclist, dog, companion robot), look.js (light), main.js (controls)
 assets/hci.js       The street (homepage), pole teardown and model video (spiu.html)
 assets/images/      Images. notes/ = taped photos, making/ = CAD, print, drawing, video
 scripts/            Site checks (Node, no dependencies)
