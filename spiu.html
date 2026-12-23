@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Smart Pole Interaction Unit — Vishal Chauhan</title>
   <!-- Theme init: a visit starts in light mode. Once the visitor picks night
@@ -39,8 +39,9 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/hci.css?v=74844b94" />
-  <script src="assets/hci.js?v=1e46ecec" defer></script>
+  <link rel="stylesheet" href="assets/hci.css?v=ceb00aba" />
+  <script type="module" src="assets/pole3d.js?v=b2ffc9aa"></script>
+  <script src="assets/hci.js?v=c5b66bf8" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -91,8 +92,8 @@
           <div class="container td-grid">
             <figure class="td-fig">
               <svg viewBox="80 -140 780 920" role="img" aria-labelledby="td-title td-desc">
-                <title id="td-title">Pencil drawing of the Smart Pole Interaction Unit</title>
-                <desc id="td-desc">As you scroll, the pole separates into its parts: the camera unit, the ring LED display, the bracket arms, the pole itself and the wheeled base. Each part is labelled by hand.</desc>
+                <title id="td-title">The Smart Pole Interaction Unit</title>
+                <desc id="td-desc">As you scroll, the pole separates into its parts: the camera unit, the ring LED display, the bracket arms, the pole itself and the wheeled base. Each part has a label.</desc>
               </svg>
             </figure>
             <div class="td-text">
