@@ -114,8 +114,8 @@ export class Look {
     this.ao = pass({ tDepth: U(null), uInv: this.f.uInv, uProj: U(new T.Matrix4()), uPx: U(new T.Vector2()), uFar: U(1) }, AO, { N: lite ? 8 : 14 }); this.fin = pass(this.f, FINAL, lite ? {} : { USE_AO: 1 }); this.br = pass({ t: U(null), uT: U(1.4), uPx: U(new T.Vector2()) }, BRIGHT); this.bl = pass({ t: U(null), uD: U(new T.Vector2()) }, BLUR);
     this.hide = [];
   }
-  async sky(scene, manager) {
-    const hl = new T.HDRLoader(manager), tl = new T.TextureLoader(manager), pm = new T.PMREMGenerator(this.r), roll = (t, s) => { const { data, width: w, height: h } = t.image, k = Math.round(s * w), o = data.slice(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = (y * w + x) * 4, b = (y * w + ((x + k) % w)) * 4; for (let c = 0; c < 4; c++) data[b + c] = o[a + c]; } t.needsUpdate = true; };
+  async sky(scene) {
+    const hl = new T.HDRLoader(), tl = new T.TextureLoader(), pm = new T.PMREMGenerator(this.r), roll = (t, s) => { const { data, width: w, height: h } = t.image, k = Math.round(s * w), o = data.slice(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = (y * w + x) * 4, b = (y * w + ((x + k) % w)) * 4; for (let c = 0; c < 4; c++) data[b + c] = o[a + c]; } t.needsUpdate = true; };
     // sun position measured from each sky picture; the shift turns the sky so the light rakes along the street
     const S = { day: { shift: -0.026, u: 0.5947, v: 0.2324, sun: 0xfff1dc, int: 4.3, env: 1.3, exp: 1.12, fog: 0xcfdeee, near: 45, far: 260, bloom: 0.12, th: 1.6 }, night: { sky: 1, sun: 0xa9bfff, int: 0.55, env: 0.8, exp: 1.2, fog: 0x10162a, near: 30, far: 240, bloom: 0.5, th: 1.0, dir: MOON } };
     this.S = S; await Promise.all(['day'].map(async (n) => {
