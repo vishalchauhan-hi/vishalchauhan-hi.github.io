@@ -213,6 +213,41 @@
     "hook": "Can people read a sidewalk robot’s next move at a glance?"
   },
   {
+    "slug": "service-robots-aist",
+    "title": "Service Robots with AIST",
+    "years": "2026 – present",
+    "tags": [
+      "human–robot interaction",
+      "service robots",
+      "embodied AI"
+    ],
+    "image": "assets/images/projects/service-robot.webp",
+    "imageAlt": "A white and black two-armed service robot with a simple smiling face on its screen, on a plain pastel background",
+    "summary": "With the Embodied AI team at AIST, I work on how service robots can communicate with the people around them.",
+    "facts": [
+      [
+        "Years",
+        "2026 – present"
+      ],
+      [
+        "With",
+        "Embodied AI team, <a href=\"https://www.aist.go.jp/index_en.html\" target=\"_blank\" rel=\"noopener\">AIST ↗</a>"
+      ],
+      [
+        "Role",
+        "Collaborative Researcher"
+      ],
+      [
+        "Status",
+        "In progress"
+      ]
+    ],
+    "links": [],
+    "steps": [],
+    "note": "Details will follow after publication.",
+  "hook": "How should a service robot talk to the people around it?"
+  },
+  {
     "slug": "colored-shared-spaces",
     "title": "Colored Shared Spaces (CSS)",
     "years": "2026",
