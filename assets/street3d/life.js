@@ -146,7 +146,7 @@ export async function buildLife(scene, load, world, lite) {
   W.late = async () => {
     await need('parent', 'child'); parent = add(walk('parent', -15, -1, 1, { sp: 1.0, z: 6.1, next: 5 })); child = add(mk('child', -15, -5.6, Math.PI / 2)); Object.assign(child, { lead: parent, side: 0.62 });
     const mum = add(mk('parent', 0.66, 7.95, 1.75, 0xffe3c4)), kid = add(mk('child', 1.4, 7.6, 1.6, 0xfff0b8)); world.obstacles.push([2.0, 7.75, 1.3, 'room']); mum.partner = kid; still.push(mum, kid);
-    await need('red', 'fringe', 'dog', 'mint'); const own = add(walk('fringe', 21, 1, -1, { z: 6.3, next: 30 })); if (!lite) add(walk('red', -28, 1, 1, { tint: 0xd9e6ff })); [seat('fringe', sa, -1), seat('mint', sb, 1)].forEach(add); wonders.late(G, mk, own, elder, kid);
+    await need('red', 'flightsuit', 'fringe', 'dog', 'mint'); const own = add(walk('fringe', 21, 1, -1, { z: 6.3, next: 30 })); if (!lite) add(walk('red', -28, 1, 1, { tint: 0xd9e6ff })); [seat('fringe', sa, -1), seat('mint', sb, 1)].forEach(add); wonders.late(G, mk, own, elder, kid);
     await need('chef', 'purple'); const chef = add(mk('chef', world.ramen[0] - 0.2, world.ramen[1], Math.PI)); chef.greets = true; still.push(chef); add(seat('purple', sc, -1, 0xffe0c0));
     const f1 = add(mk('red', 14.1, 7.35, Math.PI / 2)), f2 = add(mk('purple', 15.15, 7.45, -Math.PI / 2)); f1.partner = f2; f2.partner = f1; f1.phase = 0; f2.phase = Math.PI; f1.hold('talk'); f2.hold('talk'); still.push(f1, f2); f1.greets = f2.greets = false;
     await need('office', 'suit', 'green'); add(walk('suit', 30, 1, -1, { next: 14 })); add(walk('office', -34, -1, 1)); if (!lite) add(walk('green', 26, -1, -1)); const g = add(seat('green', sa, 1)); g.partner = sitters[0]; sitters[0].partner = g;
