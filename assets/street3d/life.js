@@ -97,7 +97,7 @@ class Robot {
 export { S0 };
 export async function buildLife(scene, load, world, lite) {
   const NOW = ['you', 'elder', 'parent', 'child', 'suit', 'office', 'green'], L = [...NOW, 'car', 'pole'], got = await Promise.all(L.map(load)), G = {}; L.forEach((n, i) => { G[n] = got[i]; }); const carG = G.car, poleG = G.pole, r = rng(77);
-  const mk = (who, x, z, dir, tint) => new Person(who, G[who], scene, x, z, dir, tint), you = mk('you', -4.6, 6.3, 2.0); you.me = true; const walkers = [], sitters = [], still = [];
+  const mk = (who, x, z, dir, tint) => new Person(who, G[who], scene, x, z, dir, tint), you = mk('you', -4.4, 5.3, 1.9); you.me = true; const walkers = [], sitters = [], still = [];
   const walk = (who, x, side, goal, o = {}) => { const p = mk(who, x, side * (o.z || 5.75 + r() * 1.6), goal * Math.PI / 2, o.tint); Object.assign(p, { goal, sp: o.sp || p.stride * (0.9 + r() * 0.12), lz: p.z, next: o.next ?? 8 + r() * 26, mode: null }); walkers.push(p); return p; };
   walk('elder', 9.4, 1, -1, { sp: 0.82, z: 6.2, next: 0 }); const parent = walk('parent', -15, -1, 1, { sp: 1.0, z: 6.1, next: 5 }), child = mk('child', -15, -5.6, Math.PI / 2); Object.assign(child, { lead: parent, side: 0.62 }); walk('suit', 30, 1, -1, { next: 14 }); walk('office', -34, -1, 1); if (!lite) walk('green', 26, -1, -1);
   const [sa, sb, sc] = world.cafe, seat = (who, set, k, tint) => { const p = mk(who, set[0] + (k > 0 ? 0.03 : -0.07), set[1] + (k > 0 ? 0.6 : -0.54), k > 0 ? Math.PI : 0, tint); p.sit(world.sitY); sitters.push(p); return p; };

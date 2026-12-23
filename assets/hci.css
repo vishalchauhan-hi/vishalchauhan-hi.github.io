@@ -193,6 +193,11 @@ nav.primary a.is-current { color: var(--ink); text-decoration-color: var(--ink);
 .street figcaption { flex-wrap: wrap; }
 .street-more { font: 600 1.2rem var(--hand); color: var(--ink-soft); margin-left: auto; margin-right: 1rem; }
 .street-more:hover { color: var(--ink); }
+.street .street-3d { display: inline-flex; white-space: nowrap; align-items: center; gap: .55rem; padding: .3rem .9rem .35rem .7rem; border: 0; border-radius: 12px; font-size: 1.4rem; color: #26262a; text-decoration: none; background: linear-gradient(100deg, #ffd9cf, #ffe9b0 30%, #cdeedd 58%, #d3defb 80%, #e9d5f8); }
+.street-3d:hover { color: #000; }
+.street .street-3d-icon { width: 58px; height: 27px; margin: 0; flex: none; transition: transform .25s; }
+.street-3d:hover .street-3d-icon { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .street-3d-icon { transition: none; } }
 .spiu-intro { padding-bottom: 0; }
 .spiu-back { padding-top: 0; border-top: 0; }
 

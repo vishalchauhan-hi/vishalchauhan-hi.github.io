@@ -39,9 +39,9 @@
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="assets/hci.css?v=e84469df" />
-  <link rel="stylesheet" href="assets/street3d/street3d.css?v=bb579540" />
-  <script type="module" src="assets/street3d/main.js?v=f102248d"></script>
+  <link rel="stylesheet" href="assets/hci.css?v=74844b94" />
+  <link rel="stylesheet" href="assets/street3d/street3d.css?v=071b3a23" />
+  <script type="module" src="assets/street3d/main.js?v=b48435fe"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -80,12 +80,17 @@
   <main id="main">
     <h1 class="s3-title">The street in 3D</h1>
     <section class="s3" id="s3" aria-label="An interactive 3D street">
-      <canvas id="s3-canvas" tabindex="0" aria-label="A 3D street. Use the arrow keys to walk and drag to look around."></canvas>
+      <canvas id="s3-canvas" tabindex="0" aria-label="A 3D street. Click the ground or use the arrow keys to walk, and drag to look around."></canvas>
       <canvas id="s3-over" aria-hidden="true"></canvas>
       <div class="s3-load"><p>building the street</p><i><b id="s3-bar"></b></i></div>
       <p class="s3-fail">This browser cannot show 3D graphics. <a href="index.html#street">The drawn street on the home page</a> works everywhere.</p>
       <p class="s3-note" id="s3-note" aria-live="polite"></p>
       <div class="s3-stick" id="s3-stick" aria-hidden="true"><i></i></div>
+      <div class="s3-side" role="group" aria-label="Zoom and size">
+        <button type="button" id="s3-in" aria-label="Move closer" title="closer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" id="s3-out" aria-label="Move back" title="further back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" id="s3-full" aria-label="Full screen" title="full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
       <div class="s3-tools" id="s3-tools">
         <div class="s3-group" role="group" aria-label="See the street as"><span>see as</span>
           <button type="button" data-view data-v="you" aria-pressed="true">you</button>
@@ -101,6 +106,7 @@
           <button type="button" data-sig data-v="both" aria-pressed="true">both</button>
         </div>
         <div class="s3-group">
+          <button type="button" id="s3-tour" class="s3-tour" aria-pressed="false">tour</button>
           <button type="button" id="s3-pencil" aria-pressed="false">pencil</button>
           <button type="button" id="s3-pause" aria-pressed="false">pause</button>
         </div>
