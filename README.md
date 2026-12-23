@@ -198,6 +198,7 @@ Each problem names the file and line and says how to fix it.
 ```
 index.html          Homepage: hero + street, about, news, research, service, teaching,
                     selected papers, field photos, working together, contact
+street.html         The street in 3D (walk with the arrow keys)
 spiu.html           The Smart Pole Interaction Unit: scroll teardown + how it was built
 blog.html           Blog list (generated)    blog-*.html  Posts (generated)
 blog/               Your posts as .md files, the post template and page template
@@ -208,6 +209,7 @@ cv.html             Curriculum vitae
 photo.jpg           Portrait
 assets/style.css    Site-wide design: colours, type, layout (light + dark)
 assets/hci.css      Styles for the street, pole teardown, papers and photos
+assets/street3d/    The 3D street: world.js (buildings), life.js (cars, pole, who walks where), people.js (faces, habits), wonders.js (flying person, air taxi, drone, cyclist, dog, companion robot), look.js (light), main.js (controls)
 assets/hci.js       The street (homepage), pole teardown and model video (spiu.html)
 assets/images/      Images. notes/ = taped photos, making/ = CAD, print, drawing, video
 scripts/            Site checks (Node, no dependencies)

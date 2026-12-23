@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The street in 3D — Vishal Chauhan</title>
+  <!-- Theme init: a visit starts in light mode. Once the visitor picks night
+       mode it applies to every page and every open tab (localStorage, shared
+       across tabs). After 30 minutes away it is a new visit and starts light. -->
+  <script>
+    (function () {
+      var KEY = 'theme-visit', VISIT = 30 * 60 * 1000, t = 'light';
+      try {
+        var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (s && Date.now() - s.at < VISIT) { t = s.t; s.at = Date.now(); localStorage.setItem(KEY, JSON.stringify(s)); }
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+      // another tab switched the theme: follow it straight away
+      window.addEventListener('storage', function (ev) {
+        if (ev.key !== KEY) return;
+        try { var n = JSON.parse(ev.newValue || 'null'); if (n && n.t) document.documentElement.setAttribute('data-theme', n.t); } catch (e) {}
+      });
+    })();
+  </script>
+  <meta name="description" content="Walk through a realistic 3D street with self-driving cars, helpful robots, the smart pole and Tokyo Tower at the end, and see the crossing through their eyes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The street in 3D — Vishal Chauhan" />
+  <meta property="og:description" content="Walk through a realistic 3D street with self-driving cars, helpful robots, the smart pole and Tokyo Tower at the end, and see the crossing through their eyes." />
+  <meta property="og:image" content="https://vishalchauhan-hi.github.io/assets/images/street-3d.jpg" />
+  <meta property="og:url" content="https://vishalchauhan-hi.github.io/street.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://vishalchauhan-hi.github.io/street.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" /></noscript>
+  <link rel="stylesheet" href="assets/style.css?v=5e15f56a" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="assets/hci.css?v=e84469df" />
+  <link rel="stylesheet" href="assets/street3d/street3d.css?v=bb579540" />
+  <script type="module" src="assets/street3d/main.js?v=f102248d"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site">
+    <div class="container">
+      <a class="brand" href="index.html">Vishal Chauhan</a>
+      <div class="header-right">
+        <nav class="primary" aria-label="Primary">
+          <ul>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="publications.html">Publications</a></li>
+            <li><a href="grants.html">Grants</a></li>
+            <li><a href="cv.html">CV</a></li>
+            <li><a href="news.html">News</a></li>
+            <li><a href="blog.html">Blog</a></li>
+            <li><a href="moments.html">Moments</a></li>
+          </ul>
+        </nav>
+        <button class="theme-toggle" id="themeToggle" type="button"
+                aria-label="Toggle light and dark mode" title="Toggle dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="s3-title">The street in 3D</h1>
+    <section class="s3" id="s3" aria-label="An interactive 3D street">
+      <canvas id="s3-canvas" tabindex="0" aria-label="A 3D street. Use the arrow keys to walk and drag to look around."></canvas>
+      <canvas id="s3-over" aria-hidden="true"></canvas>
+      <div class="s3-load"><p>building the street</p><i><b id="s3-bar"></b></i></div>
+      <p class="s3-fail">This browser cannot show 3D graphics. <a href="index.html#street">The drawn street on the home page</a> works everywhere.</p>
+      <p class="s3-note" id="s3-note" aria-live="polite"></p>
+      <div class="s3-stick" id="s3-stick" aria-hidden="true"><i></i></div>
+      <div class="s3-tools" id="s3-tools">
+        <div class="s3-group" role="group" aria-label="See the street as"><span>see as</span>
+          <button type="button" data-view data-v="you" aria-pressed="true">you</button>
+          <button type="button" data-view data-v="car" aria-pressed="false">car</button>
+          <button type="button" data-view data-v="pole" aria-pressed="false">pole</button>
+          <button type="button" data-view data-v="robot" aria-pressed="false">robot</button>
+          <button type="button" data-view data-v="above" aria-pressed="false">above</button>
+        </div>
+        <div class="s3-group" role="group" aria-label="Who tells you it is safe"><span>who tells you</span>
+          <button type="button" data-sig data-v="none" aria-pressed="false">nobody</button>
+          <button type="button" data-sig data-v="car" aria-pressed="false">car</button>
+          <button type="button" data-sig data-v="pole" aria-pressed="false">pole</button>
+          <button type="button" data-sig data-v="both" aria-pressed="true">both</button>
+        </div>
+        <div class="s3-group">
+          <button type="button" id="s3-pencil" aria-pressed="false">pencil</button>
+          <button type="button" id="s3-pause" aria-pressed="false">pause</button>
+        </div>
+      </div>
+    </section>
+    <section class="s3-about">
+      <div class="container">
+        <p>Cross the road with nobody signalling, then with the car, the smart pole, and both. In our CHI 2026 field study with 21 people, both together was rated the clearest and most trusted, and felt the safest. This street is a demonstration, not the study itself. <a href="project-spiu.html">Read about the research</a></p>
+        <p class="s3-credit">Built with <a href="https://threejs.org" rel="noopener">three.js</a>. The smart pole is our own model. Car: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" rel="noopener">Car Concept</a> by Khronos and contributors, CC BY 4.0, modified. People and the dog: Microsoft Rocketbox, MIT. Skies, surfaces and furniture: Poly Haven, CC0. Trees: ez-tree, MIT. Shops and signs are invented.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="container">
+      © <span data-year>2026</span> Vishal Chauhan · Tokyo · <a href="index.html#contact">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('themeToggle');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-theme') || 'light';
+        var next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme-visit', JSON.stringify({ t: next, at: Date.now() })); } catch (e) {}
+      });
+    })();
+  </script>
+<script src="assets/nav.js?v=8471f0b6" defer></script>
+<script src="assets/terrain.js?v=a353dcf4" defer></script>
+</body>
+</html>
