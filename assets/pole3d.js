@@ -3,6 +3,8 @@
 // Until the model has arrived (or if the browser cannot show it) the pencil drawing stays.
 import * as T from './street3d/three.bundle.js';
 
+// loaded on its own (async) so the pencil drawing never waits for it; it starts once the page and hci.js are ready
+if (!document.getElementById('spiu')?.td) await new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true }));
 const sec = document.getElementById('spiu'), svg = sec.querySelector('svg'), fig = svg.parentNode, BOX = [80, -140, 780, 920], FLOOR = 684, MID = 262;
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), V = new T.Vector3();
 // which model pieces belong to each label, how far (m) they travel, and the point the label's line starts from
