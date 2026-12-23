@@ -353,10 +353,12 @@ function tokyoTower(scene) {
 function lantern(k, x, y, z, s, c) { const g = new T.SphereGeometry(1, 20, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const f = 1 - 0.035 * (0.5 + 0.5 * Math.cos(p.getY(i) * 34)); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); } g.computeVertexNormals(); k.add('lantern', g, c, { p: [x, y, z], s: [0.2 * s, 0.25 * s, 0.2 * s] }); for (const q of [-1, 1]) k.cyl('paint', 0x1b1c1e, x, y + q * 0.235 * s, z, 0.1 * s, 0.1 * s, 0.05 * s, 16); }
 
 /* ---------- loading ---------- */
-export function makeLoader(manager) { const l = new T.GLTFLoader(manager); l.setMeshoptDecoder(T.MeshoptDecoder); const cache = {}; return (n) => cache[n] ||= l.loadAsync(MODELS + n + '.glb'); }
+export function makeLoader() { const l = new T.GLTFLoader(); l.setMeshoptDecoder(T.MeshoptDecoder); const cache = {}; return (n) => cache[n] ||= l.loadAsync(MODELS + n + '.glb'); }
 
-export async function buildWorld(scene, manager, load, lite) {
-  const tl = new T.TextureLoader(manager), tex = (n, k, rep) => { const t = tl.load(`${TEX}${n}_${k}.webp`); t.wrapS = t.wrapT = T.RepeatWrapping; if (k === 'Diffuse') t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) t.repeat.set(rep, rep); return t; };
+export async function buildWorld(scene, load, lite) {
+  /* the surface pictures come after the shapes: until then each is one plain dot, and the street is still a pencil drawing */
+  const tl = new T.ImageLoader(), later = [], got = {}, dot = (c) => canvas(1, 1, (g) => { g.fillStyle = c; g.fillRect(0, 0, 1, 1); }).image, DOT = { Diffuse: dot('#c8c4bc'), nor_gl: dot('#8080ff'), arm: dot('#ffd000') };
+  const tex = (n, k, rep) => { const t = new T.Texture(DOT[k]), u = `${TEX}${n}_${k}.webp`; t.needsUpdate = true; later.push(() => (got[u] ||= tl.loadAsync(u)).then((i) => { t.dispose(); t.image = i; t.needsUpdate = true; }).catch((e) => console.warn(e))); t.wrapS = t.wrapT = T.RepeatWrapping; if (k === 'Diffuse') t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) t.repeat.set(rep, rep); return t; };
   const pbr = (n, o = {}) => new T.MeshStandardMaterial({ map: tex(n, 'Diffuse'), normalMap: tex(n, 'nor_gl'), roughnessMap: tex(n, 'arm'), roughness: 1, vertexColors: true, ...o });
   const signs = new Signs(), S = signs;
   const mats = {
@@ -456,16 +458,16 @@ export async function buildWorld(scene, manager, load, lite) {
   const wind = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uTime = shared.time; s.vertexShader = 'uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec3 wp = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz; float wv = sin(uTime * 1.3 + wp.x * .7 + wp.z * .5) + .5 * sin(uTime * 2.7 + wp.y * 1.9 + wp.x); transformed += vec3(wv, .3 * wv, .6 * wv) * .035 / length(instanceMatrix[0].xyz);`); }; };
   const instances = (gltf, list, fix) => { gltf.scene.updateMatrixWorld(true); const box = new T.Box3().setFromObject(gltf.scene), H = box.max.y - box.min.y, out = []; gltf.scene.traverse((o) => { if (!o.isMesh) return; const im = new T.InstancedMesh(o.geometry, o.material, list.length); list.forEach((q, i) => { const s = q.s || q.h / H; im.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3(q.x, q.y - box.min.y * s, q.z), new T.Quaternion().setFromEuler(new T.Euler(0, q.a || 0, 0)), new T.Vector3(s, s, s)).multiply(o.matrixWorld)); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; if (fix) fix(im, o); out.push(im); }); return out; };
-  const [ta, tb, tc, table, pot, flowers] = await Promise.all(['tree_a', 'tree_b', 'tree_c', 'outdoor_table_chair_set_01', 'potted_plant_02', 'periwinkle_plant'].map(load));
+  const [ta, tb, tc] = await Promise.all(['tree_a', 'tree_b', 'tree_c'].map(load)), small = [];
   for (const [n, g] of [['a', ta], ['b', tb], ['c', tc]]) for (const s of [-1, 1]) { const list = treePos.filter((t) => t[2] === n && t[1] === s).map((t, i) => ({ x: t[0], y: KERB, z: s * 4.55, h: t[3], a: i * 2.1 + t[0] })); if (list.length) instances(g, list, (im, o) => { if (/leaf/.test(o.material.name)) { const m = im.material = o.material.clone(); m.alphaTest = 0.45; m.alphaToCoverage = true; m.transparent = false; m.side = T.DoubleSide; m.color.set(0xffffff); if (n === 'a') m.color.setRGB(0.95, 1.25, 0.6); else if (n === 'b') m.color.setRGB(2.1, 1.2, 0.36); else m.color.setRGB(1.15, 1.3, 0.55); const gg = im.geometry = o.geometry.clone(), P = gg.attributes.position, NN = new Float32Array(P.count * 3); gg.computeBoundingBox(); const ct = gg.boundingBox.getCenter(new T.Vector3()); ct.y -= (gg.boundingBox.max.y - gg.boundingBox.min.y) * 0.25; for (let i = 0; i < P.count; i++) { V.fromBufferAttribute(P, i).sub(ct).normalize(); NN.set([V.x, V.y, V.z], i * 3); } gg.setAttribute('normal', new T.BufferAttribute(NN, 3)); m.roughness = 0.75; wind(m); } }).forEach((m) => F(s).add(m)); }
   const pits = new Kit(); pits.scale = k.scale; treePos.forEach(([x, s]) => { pits.at(x, KERB, s * 4.55); pits.box('concrete', 0xbab4a8, 0, 0.012, -0.6, 1.3, 0.05, 0.1).box('concrete', 0xbab4a8, 0, 0.012, 0.6, 1.3, 0.05, 0.1).box('concrete', 0xbab4a8, -0.6, 0.012, 0, 0.1, 0.05, 1.3).box('concrete', 0xbab4a8, 0.6, 0.012, 0, 0.1, 0.05, 1.3).box('paver', 0x5a4030, 0, 0.006, 0, 1.14, 0.02, 1.14); }); scene.add(pits.build(mats));
   const obstacles = treePos.map(([x, s]) => [x, s * 4.55, 0.42]);
   if (!lite) {
     const pl = []; g1.forEach(([x, y, z, w, m]) => { for (let i = 0; i < 2; i++) { const v = new T.Vector3(x - w / 4 + i * w / 2, y, z).applyMatrix4(m); pl.push({ x: v.x, y: v.y, z: v.z, h: 0.42, a: i * 2 + x }); } });
-    instances(flowers, pl).forEach((m) => { m.castShadow = false; north.add(m); });
+    small.push(['periwinkle_plant', (g) => instances(g, pl).forEach((m) => { m.castShadow = false; north.add(m); })]);
   }
-  instances(table, sets.map(([x, z], i) => ({ x, y: KERB, z, s: 1, a: 0 }))).forEach((m) => north.add(m)); sets.forEach(([x, z]) => obstacles.push([x, z, 1.05])); for (const x of [-0.9, 0, 0.9]) obstacles.push([ramen[0] + x, 7.55, 0.68]); obstacles.push([-64, 4.55, 0.4], [-64, -4.55, 0.4], [tops[5][0] + 3.6, -7.35, 0.3]);
-  const pots = [[cafeX + 5.3, -7.7], [16.4, -7.7], [-26.6, -7.7], [6.4, 7.7], [-13.4, 7.7]].map(([x, z], i) => ({ x, y: KERB, z, h: 0.95, a: i })); instances(pot, lite ? pots.slice(0, 2) : pots).forEach((m) => scene.add(m)); pots.forEach((p) => obstacles.push([p.x, p.z, 0.4]));
+  small.push(['outdoor_table_chair_set_01', (g) => instances(g, sets.map(([x, z]) => ({ x, y: KERB, z, s: 1, a: 0 }))).forEach((m) => north.add(m))]); sets.forEach(([x, z]) => obstacles.push([x, z, 1.05])); for (const x of [-0.9, 0, 0.9]) obstacles.push([ramen[0] + x, 7.55, 0.68]); obstacles.push([-64, 4.55, 0.4], [-64, -4.55, 0.4], [tops[5][0] + 3.6, -7.35, 0.3]);
+  const pots = [[cafeX + 5.3, -7.7], [16.4, -7.7], [-26.6, -7.7], [6.4, 7.7], [-13.4, 7.7]].map(([x, z], i) => ({ x, y: KERB, z, h: 0.95, a: i })); small.push(['potted_plant_02', (g) => instances(g, lite ? pots.slice(0, 2) : pots).forEach((m) => scene.add(m))]); pots.forEach((p) => obstacles.push([p.x, p.z, 0.4]));
   [[6.7, -8.1, 0.65], [7.75, -8.1, 0.65], [-18.4, -8.05, 0.3], [16.6, -8.05, 0.3], [-29, 8.1, 0.65], [-30, 8.1, 0.65]].forEach((o) => obstacles.push(o));
   for (const s of [-1, 1]) for (const x of [-9.2, 9.2, 27, -27, 42, -42]) obstacles.push([x + (s > 0 ? 3 * Math.sign(x) : 0), s * 3.95, 0.25]);
 
@@ -477,6 +479,8 @@ export async function buildWorld(scene, manager, load, lite) {
 
   return {
     north, south, mats, obstacles, cafe: sets, asphalt, ramen, parcel: [tops[5][0] + 3.6, -7.35],
+    /* everything that must be there before the drawing turns real */
+    finish: () => Promise.all([...later.map((f) => f()), ...small.map(([n, put]) => load(n).then(put).catch((e) => console.warn(e)))]),
     setNight(n) { shared.night.value = n; towerNight(n); mats.tower.emissiveIntensity = n * 0.75; mats.sign.emissiveIntensity = 0.1 + n * 0.62; mats.glow.color.setScalar(0.85 + n * 5); lights.forEach((l) => { l.intensity = n * 42; l.visible = n > 0.01; }); poolM.opacity = n * 0.42; pools.visible = n > 0.01; asphalt.roughness = 1 - n * 0.42; asphalt.color.set(n > 0.5 ? 0x9a9ca3 : 0xb9bcc2); },
   };
 }

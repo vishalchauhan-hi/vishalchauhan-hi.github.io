@@ -1504,7 +1504,7 @@
            '<text class="lbl" x="' + PARTS[i].label[0] + '" y="' + PARTS[i].label[1] + '">' + PARTS[i].name + '</text>' +
            '<text class="lbl-sub" x="' + PARTS[i].label[0] + '" y="' + (PARTS[i].label[1] + 28) + '">' + PARTS[i].note + '</text></g>';
     }
-    h += path(line(90, 760, 380, 760, 1.4), 'pencil soft');
+    h += '<g class="td-part">' + path(line(90, 760, 380, 760, 1.4), 'pencil soft') + '</g>';
     svg.innerHTML += h;
     var gParts = {}, gLabels = {};
     svg.querySelectorAll('.td-part').forEach(function (g) { gParts[g.getAttribute('data-i')] = g; });
@@ -1514,17 +1514,21 @@
     function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
     function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }   // cubic in-out
 
+    var lastP = 0;
+    sec.td = { again: function () { draw(lastP); } };      // pole3d.js puts the real model here (sec.td3) once it has loaded
     function draw(p) {
-      var back = ease(clamp((p - .70) / .18));
+      lastP = p;
+      var back = ease(clamp((p - .70) / .18)), outs = PARTS.map(function (_, i) { return ease(clamp((p - (.06 + i * .05)) / .2)) * (1 - back); }), real = sec.td3;
+      if (real) real.set(p, outs, p > .9 || p < .03);
       for (var i = 0; i < PARTS.length; i++) {
         var pt = PARTS[i];
-        var out = ease(clamp((p - (.06 + i * .05)) / .2)) * (1 - back);
+        var out = outs[i];
         var dx = pt.dir[0] * pt.dist * out, dy = pt.dir[1] * pt.dist * out;
         gParts[i].setAttribute('transform', 'translate(' + f(dx) + ' ' + f(dy) + ')');
         var show = pt.dist ? clamp((out - .55) / .45) : clamp((p - (.2 + i * .05)) / .12) * (1 - back);
         var lab = gLabels[i];
         lab.setAttribute('opacity', show ? 1 : 0);
-        var ax = pt.anchor[0] + dx, ay = pt.anchor[1] + dy, lx = pt.label[0] - 12, ly = pt.label[1] - 9;
+        var spot = real ? real.at(i) : [pt.anchor[0] + dx, pt.anchor[1] + dy], ax = spot[0], ay = spot[1], lx = pt.label[0] - 12, ly = pt.label[1] - 9;
         var lead = lab.firstChild;
         lead.setAttribute('d', 'M' + f(ax) + ' ' + f(ay) + 'Q' + f((ax + lx) / 2) + ' ' + f(ay) + ' ' + f(lx) + ' ' + f(ly));
         lead.style.strokeDashoffset = 1 - show;
@@ -1538,7 +1542,7 @@
         led.setAttribute('class', 'td-led ' + s);
       }
       led.setAttribute('x', f(110 - (p * 900) % 190));      // the ring turns with your scroll
-      phase.textContent = p < .05 ? 'scroll to take it apart' : p < .45 ? 'every part has one job' :
+      phase.textContent = p < .05 ? (real ? 'scroll to take it apart, drag to turn it' : 'scroll to take it apart') : p < .45 ? 'every part has one job' :
         p < .70 ? 'five parts, one message' : p < .9 ? 'putting it back together' : 'back together, it says: go.';
     }
 

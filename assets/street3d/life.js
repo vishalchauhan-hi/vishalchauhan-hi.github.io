@@ -96,14 +96,14 @@ class Robot {
 /* ---------- everyone together ---------- */
 export { S0 };
 export async function buildLife(scene, load, world, lite) {
-  const NOW = ['you', 'elder', 'parent', 'child', 'suit', 'office', 'green'], L = [...NOW, 'car', 'pole'], got = await Promise.all(L.map(load)), G = {}; L.forEach((n, i) => { G[n] = got[i]; }); const carG = G.car, poleG = G.pole, r = rng(77);
+  const L = ['you', 'car', 'pole'], got = await Promise.all(L.map(load)), G = {}; L.forEach((n, i) => { G[n] = got[i]; }); const carG = G.car, poleG = G.pole, r = rng(77);
   const mk = (who, x, z, dir, tint) => new Person(who, G[who], scene, x, z, dir, tint), you = mk('you', -4.4, 5.3, 1.9); you.me = true; const walkers = [], sitters = [], still = [];
   const walk = (who, x, side, goal, o = {}) => { const p = mk(who, x, side * (o.z || 5.75 + r() * 1.6), goal * Math.PI / 2, o.tint); Object.assign(p, { goal, sp: o.sp || p.stride * (0.9 + r() * 0.12), lz: p.z, next: o.next ?? 8 + r() * 26, mode: null }); walkers.push(p); return p; };
-  walk('elder', 9.4, 1, -1, { sp: 0.82, z: 6.2, next: 0 }); const parent = walk('parent', -15, -1, 1, { sp: 1.0, z: 6.1, next: 5 }), child = mk('child', -15, -5.6, Math.PI / 2); Object.assign(child, { lead: parent, side: 0.62 }); walk('suit', 30, 1, -1, { next: 14 }); walk('office', -34, -1, 1); if (!lite) walk('green', 26, -1, -1);
+  let child = null;
   const [sa, sb, sc] = world.cafe, seat = (who, set, k, tint) => { const p = mk(who, set[0] + (k > 0 ? 0.03 : -0.07), set[1] + (k > 0 ? 0.6 : -0.54), k > 0 ? Math.PI : 0, tint); p.sit(world.sitY); sitters.push(p); return p; };
   const cars = [], paints = [[0xe2402f, 0x2a2c30], [0xf3f1ea, 0x23262a], [0x1f6fc9, 0xe8e8e6], [0xf0b429, 0x26282b], [0x2f8f7a, 0xe9e6dc]]; for (let i = 0; i < (lite ? 3 : 5); i++) { const way = i % 2 ? -1 : 1, c = new Car(carG, scene, way, S0 - 34 - Math.floor(i / 2) * 58 - (i % 2) * 14 + LOOP, ...paints[i]); c.s %= LOOP; c.base = c.body.rotation.x; cars.push(c); }
   const pole = new Pole(poleG, scene), robot = new Robot(scene);
-  const W = { you, people: [you, ...walkers, child, ...sitters], walkers, cars, pole, robot, child, n: 0, things: [pole, robot], obstacles: world.obstacles, carLight: true, poleOn: true, poleBusy: false, night: false, t: 0 };
+  const W = { you, people: [you], walkers, cars, pole, robot, n: 0, things: [pole, robot], obstacles: world.obstacles, carLight: true, poleOn: true, poleBusy: false, night: false, t: 0 };
   const wonders = buildWonders(scene, W, world, lite); const blocked = (x, z) => { for (const o of world.obstacles) { if (o[3]) continue; const d = Math.hypot(x - o[0], z - o[1]); if (d < o[2] + 0.26) return o; } return null; };
   const apart = (p) => { for (const o of world.obstacles) { const dx = p.x - o[0], dz = p.z - o[1], d = Math.hypot(dx, dz) || 0.01, m = o[2] + 0.18; if (d < m) { p.x += dx / d * (m - d) * 0.3; p.z += dz / d * (m - d) * 0.3; } } };
   /* nobody walks through anybody. Everyone is a circle on the ground (the bicycle and the dog, being long, are three).
@@ -138,15 +138,20 @@ export async function buildLife(scene, load, world, lite) {
     const p = you, m = Math.min(1, Math.hypot(mx, mz)), sp = m * (run ? 3 : 1.85); if (m > 0.05) { const l = Math.hypot(mx, mz), [ux, uz] = around(p, mx / l, mz / l), dx = ux * sp * dt, dz = uz * sp * dt; p.dir = turn(p.dir, Math.hypot(ux, uz) > 0.2 ? Math.atan2(ux, uz) : Math.atan2(mx, mz), 9, dt); let x = clamp(p.x + dx, -45, 45), z = clamp(p.z + dz, -FRONT + 0.4, FRONT - 0.4); const o = blocked(x, z); if (o) { const a = Math.atan2(z - o[1], x - o[0]), R1 = o[2] + 0.265; x = o[0] + Math.cos(a + 0.03) * R1; z = o[1] + Math.sin(a + 0.03) * R1; } for (const c of cars) { const hx = Math.sin(c.yaw), hz = Math.cos(c.yaw), f = (x - c.x) * hx + (z - c.z) * hz, q = (x - c.x) * hz - (z - c.z) * hx; if (Math.abs(f) < 2.4 && Math.abs(q) < 1.25) { x = p.x; z = p.z; } } p.vz = (z - p.z) / Math.max(dt, 1e-3); p.x = x; p.z = z; } else p.vz = 0;
     const went = p.at ? Math.hypot(p.x - p.at[0], p.z - p.at[1]) / Math.max(dt, 1e-3) : sp; p.at = [p.x, p.z]; p.v = damp(p.v, m > 0.05 ? Math.min(sp, went + 0.35) : 0, 12, dt); const k = atKerb(p); p.still = k ? (p.still || 0) + dt : 0; p.intent = k && p.still > 0.35 && p.still < 60; p.step(dt, W);
   };
-  W.step = (dt) => { W.t += dt; W.n++; for (const p of walkers) stroll(p, dt); follow(child, dt); child.arm = damp(child.arm || 0, inRoad(child) ? 1 : 0, 5, dt); child.step(dt, W, 1); sitters.forEach((p, i) => p.step(dt, W, i)); still.forEach((p, i) => { p.step(dt, W, i); if (p.greets && Math.hypot(p.x - you.x, p.z - you.z) < 4.6 && W.t - (p.waved ?? -99) > 25) { p.waved = W.t; p.play('wave'); W.onWave?.(p); } }); pole.step(dt, W); robot.step(dt, W); wonders.step(dt); separate(); for (const c of cars) c.step(dt, W); };
-  /* the rest of the neighbourhood arrives while you are already walking */
+  W.step = (dt) => { W.t += dt; W.n++; for (const p of walkers) stroll(p, dt); if (child) { follow(child, dt); child.arm = damp(child.arm || 0, inRoad(child) ? 1 : 0, 5, dt); child.step(dt, W, 1); } sitters.forEach((p, i) => p.step(dt, W, i)); still.forEach((p, i) => { p.step(dt, W, i); if (p.greets && Math.hypot(p.x - you.x, p.z - you.z) < 4.6 && W.t - (p.waved ?? -99) > 25) { p.waved = W.t; p.play('wave'); W.onWave?.(p); } }); pole.step(dt, W); robot.step(dt, W); wonders.step(dt); separate(); for (const c of cars) c.step(dt, W); };
+  /* the neighbours arrive in small groups, those nearest to you first */
+  const add = (p) => { W.people.push(p); return p; }, need = async (...n) => { const g = await Promise.all(n.map(load)); n.forEach((k, i) => { G[k] = g[i]; }); };
+  let elder, parent;
+  W.first = async () => { await need('elder'); elder = add(walk('elder', 9.4, 1, -1, { sp: 0.82, z: 6.2, next: 0 })); };
   W.late = async () => {
-    const M = ['purple', 'red', 'mint', 'fringe', 'chef', 'dog'], g = await Promise.all(M.map(load)); M.forEach((n, i) => { G[n] = g[i]; }); const add = (p) => { W.people.push(p); return p; };
-    const chef = add(mk('chef', world.ramen[0] - 0.2, world.ramen[1], Math.PI)); chef.greets = true; still.push(chef); [seat('green', sa, 1), seat('fringe', sa, -1), seat('mint', sb, 1), seat('purple', sc, -1, 0xffe0c0)].forEach(add); if (sitters.length > 1) { sitters[0].partner = sitters[1]; sitters[1].partner = sitters[0]; }
+    await need('parent', 'child'); parent = add(walk('parent', -15, -1, 1, { sp: 1.0, z: 6.1, next: 5 })); child = add(mk('child', -15, -5.6, Math.PI / 2)); Object.assign(child, { lead: parent, side: 0.62 });
+    const mum = add(mk('parent', 0.66, 7.95, 1.75, 0xffe3c4)), kid = add(mk('child', 1.4, 7.6, 1.6, 0xfff0b8)); world.obstacles.push([2.0, 7.75, 1.3, 'room']); mum.partner = kid; still.push(mum, kid);
+    await need('red', 'fringe', 'dog', 'mint'); const own = add(walk('fringe', 21, 1, -1, { z: 6.3, next: 30 })); if (!lite) add(walk('red', -28, 1, 1, { tint: 0xd9e6ff })); [seat('fringe', sa, -1), seat('mint', sb, 1)].forEach(add); wonders.late(G, mk, own, elder, kid);
+    await need('chef', 'purple'); const chef = add(mk('chef', world.ramen[0] - 0.2, world.ramen[1], Math.PI)); chef.greets = true; still.push(chef); add(seat('purple', sc, -1, 0xffe0c0));
     const f1 = add(mk('red', 14.1, 7.35, Math.PI / 2)), f2 = add(mk('purple', 15.15, 7.45, -Math.PI / 2)); f1.partner = f2; f2.partner = f1; f1.phase = 0; f2.phase = Math.PI; f1.hold('talk'); f2.hold('talk'); still.push(f1, f2); f1.greets = f2.greets = false;
+    await need('office', 'suit', 'green'); add(walk('suit', 30, 1, -1, { next: 14 })); add(walk('office', -34, -1, 1)); if (!lite) add(walk('green', 26, -1, -1)); const g = add(seat('green', sa, 1)); g.partner = sitters[0]; sitters[0].partner = g;
     const pm = new T.MeshStandardMaterial({ color: 0x15171a, roughness: 0.25, metalness: 0.4 }), ph = add(mk('office', 8.95, -7.55, 0.25, 0xe8dcd0)); ph.hold('phone'); ph.phone(pm); still.push(ph);
-    if (!lite) { const s2 = add(mk('suit', -24, 7.5, Math.PI + 0.3)); s2.hold('phone'); s2.phone(pm); still.push(s2); add(walk('red', -28, 1, 1, { tint: 0xd9e6ff })); }
-    const own = add(walk('fringe', 21, 1, -1, { z: 6.3, next: 30 })); const mum = add(mk('parent', 0.66, 7.95, 1.75, 0xffe3c4)), kid = add(mk('child', 1.4, 7.6, 1.6, 0xfff0b8)); world.obstacles.push([2.0, 7.75, 1.3, 'room']); mum.partner = kid; still.push(mum, kid); wonders.late(G, mk, own, walkers[0], kid);
+    if (!lite) { const s2 = add(mk('suit', -24, 7.5, Math.PI + 0.3)); s2.hold('phone'); s2.phone(pm); still.push(s2); }
   };
   W.wonders = wonders; W.setNight = (n) => { W.night = !!n; wonders.night(!!n); Car.lampMat().opacity = n ? 0.5 : 0; };
   return W;
