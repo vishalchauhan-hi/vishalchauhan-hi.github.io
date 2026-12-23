@@ -1083,6 +1083,23 @@
       drawCar();
     }
 
+    /* you walk round the people who are drawn on the pavements, never through them: x, ground line, half width, half height */
+    var SOLID = [[336, 38, 25, 20], [386, 38, 25, 20], [361, 47, 15, 20], [490, 38, 33, 20], [636, 46, 19, 20], [742, 30, 15, 20],
+                 [246, 236, 15, 21], [267, 241, 17, 15], [832, 238, 21, 21], [776, 241, 22, 21]];
+    function goRound(cx, cy, rx, ry, dt) {
+      var u = (ped.x - cx) / rx, v = (ped.y - cy) / ry, d = Math.hypot(u, v);
+      if (d >= 1) return;
+      var a = d < 0.01 ? Math.PI / 2 : Math.atan2(v, u), tu = (ped.tx - cx) / rx, tv = (ped.ty - cy) / ry;
+      if (Math.hypot(tu, tv) > 1) {                        // on the way to somewhere else: slide along the edge, the short way
+        var da = Math.atan2(Math.sin(Math.atan2(tv, tu) - a), Math.cos(Math.atan2(tv, tu) - a)), way = da < 0 ? -1 : 1;
+        if (cy > BOT) way = Math.cos(a) > 0 ? 1 : -1;      // on the near pavement, pass in front of people, not out in the road
+        if (Math.abs(da) > 0.1) a += way * Math.min(Math.abs(da), 7 * dt);
+      }
+      ped.x = cx + Math.cos(a) * rx; ped.y = cy + Math.sin(a) * ry;
+      var nx = Math.cos(a) / rx, ny = Math.sin(a) / ry, l = Math.hypot(nx, ny), into = (ped.vx * nx + ped.vy * ny) / l;
+      if (into < 0) { ped.vx -= into * nx / l; ped.vy -= into * ny / l; }
+    }
+
     function step(dt) {
       t += dt;
       /* pedestrian: low-bounce spring toward the target, capped at walking speed */
@@ -1092,6 +1109,8 @@
       var sp = Math.hypot(ped.vx, ped.vy);
       if (sp > max) { ped.vx *= max / sp; ped.vy *= max / sp; sp = max; }
       ped.x += ped.vx * dt; ped.y += ped.vy * dt;
+      for (var si = 0; si < SOLID.length; si++) goRound(SOLID[si][0], SOLID[si][1] - 10, SOLID[si][2], SOLID[si][3], dt);
+      if (pole.shown !== false && gPole.style.display !== 'none') goRound(pole.x, pole.y - 4, 17, 12, dt);
       if (sp > 12) ped.heading = Math.atan2(ped.vy, ped.vx);
 
       /* intent: standing at the curb for 0.4 s, or already in the road */
