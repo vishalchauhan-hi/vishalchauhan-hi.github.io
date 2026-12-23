@@ -15,8 +15,8 @@ async function start() {
   if (!lite) { [world.asphalt, world.mats.mark, world.mats.pave, world.mats.paver].forEach((m, i) => wet(m, look, i > 1 ? 0.45 : 1)); }
   look.hide.push(...W.cars.flatMap((c) => [c.under, c.beam, c.beams]), W.robot.path, ...W.wonders.noReflect); look.hideFar = () => W.people.filter((p) => Math.hypot(p.x - cam.position.x, p.z - cam.position.z) > 14).map((p) => p.o); W.eye = cam.position; W.frustum = new T.Frustum(); const pv = new T.Matrix4();
 
-  /* light: follows the site's own day and night switch */
-  let dusk = null; const theme = () => { const d = document.documentElement.getAttribute('data-theme') === 'dark'; if (d === dusk) return; dusk = d; look.time(d); world.setNight(d ? 1 : 0); W.setNight(d ? 1 : 0); }; theme(); new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  /* light: follows the site's own day and night switch; the night button presses that same switch */
+  let night = null; const theme = () => { const d = document.documentElement.getAttribute('data-theme') === 'dark'; if (d === night) return; night = d; look.time(d); world.setNight(d ? 1 : 0); W.setNight(d ? 1 : 0); $('#s3-night').setAttribute('aria-pressed', d); }; theme(); new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   /* size and quality */
   let pr = Math.min(devicePixelRatio || 1, lite ? 1.25 : 1.6); const size = () => { const w = root.clientWidth, h = root.clientHeight; look.size(w, h, pr); over.width = Math.round(w * Math.min(2, devicePixelRatio || 1)); over.height = Math.round(h * Math.min(2, devicePixelRatio || 1)); cam.fov = w < h ? 66 : 55; cam.updateProjectionMatrix(); dirty = 2; }; let dirty = 2; size(); new ResizeObserver(size).observe(root);
@@ -48,6 +48,7 @@ async function start() {
   const SAY = { you: phone ? 'tap the ground to walk. drag to look around.' : 'click the ground to walk. drag to look around.', car: 'what a car sees: every dot is a laser return, every box something it has recognised.', pole: 'what the smart pole sees. it is watching for people who want to cross.', robot: 'what the delivery robot sees. the yellow path is where it plans to go.', above: 'the whole street. you can still walk.' };
   press('[data-view]', (v) => { endTour(); view = v; snap = true; goal = null; spin = 0; dragT = -9; zoom = dist = DIST; yaw = v === 'you' ? you.dir + Math.PI : YAW; if (v === 'car') { const gg = (q) => -q.way * q.x, l = W.cars.filter((q) => gg(q) > 14 && gg(q) < 60).sort((a, b) => gg(a) - gg(b))[0]; if (l) ride = l; } if (v === 'above') pitch = 0.62; else if (v === 'you') pitch = PITCH; say(SAY[v]); hold = 5; });
   press('[data-sig]', (v) => { W.carLight = v === 'car' || v === 'both'; W.poleOn = v === 'pole' || v === 'both'; say({ none: 'cars still stop for you, but nothing tells you so.', car: 'the car answers in cyan when it gives way.', pole: 'the smart pole rolls over and speaks for the cars.', both: 'car and pole say the same thing together.' }[v]); hold = 5; });
+  $('#s3-night').addEventListener('click', () => { $('#themeToggle').click(); dirty = 2; });
   const pen = $('#s3-pencil'); pen.addEventListener('click', () => { const on = target > 1; target = on ? 0 : 999; if (on && reveal > 95) reveal = 95; if (calm) reveal = target; pen.setAttribute('aria-pressed', on); dirty = 2; }); const pb = $('#s3-pause'); pb.addEventListener('click', () => { paused = !paused; pb.setAttribute('aria-pressed', paused); pb.textContent = paused ? 'play' : 'pause'; });
 
   /* the tour: the camera shows the street by itself; any click, drag or key gives it back to you */

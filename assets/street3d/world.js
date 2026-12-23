@@ -472,7 +472,8 @@ export async function buildWorld(scene, manager, load, lite) {
   /* lamp light for the evening */
   const lights = []; const L = lite ? [2, 9] : [2, 3, 8, 9]; L.forEach((i) => { const l = new T.PointLight(0xffd2a0, 0, 17, 1.7); l.position.copy(lamps[i]); scene.add(l); lights.push(l); });
   const poolT = canvas(256, 256, (g) => { const q = g.createRadialGradient(128, 128, 0, 128, 128, 128); q.addColorStop(0, 'rgba(255,205,150,.85)'); q.addColorStop(0.35, 'rgba(255,190,125,.38)'); q.addColorStop(1, 'rgba(255,180,110,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); });
-  const poolM = new T.MeshBasicMaterial({ map: poolT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), pools = new T.InstancedMesh(new T.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), poolM, lamps.length); lamps.forEach((p, i) => pools.setMatrixAt(i, new T.Matrix4().makeTranslation(p.x, KERB + 0.02, p.z))); pools.frustumCulled = false; scene.add(pools);
+  const poolM = new T.MeshBasicMaterial({ map: poolT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), pools = new T.Group(); for (const p of lamps) { const g = new T.PlaneGeometry(9, 9, 12, 60).rotateX(-Math.PI / 2), a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) + p.x, groundY(a.getX(i) + p.x, a.getZ(i) + p.z) + 0.012, a.getZ(i) + p.z); const m = new T.Mesh(g, poolM); m.frustumCulled = false; pools.add(m); }      // the light lies on the ground, down the curb and across the road
+  scene.add(pools);
 
   return {
     north, south, mats, obstacles, cafe: sets, asphalt, ramen, parcel: [tops[5][0] + 3.6, -7.35],
