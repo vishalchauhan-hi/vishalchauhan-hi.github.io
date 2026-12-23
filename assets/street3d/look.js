@@ -1,5 +1,5 @@
 // look.js: everything between the 3D scene and the pixels.
-// Sky light, sun, shadows, contact shading, glow, wet road, the pencil view and the machine view.
+// Sky light, sun, moon, shadows, contact shading, glow, wet road, the pencil view and the machine view.
 import * as T from './three.bundle.js';
 import { TEX, shared } from './world.js';
 
@@ -86,6 +86,23 @@ export function wet(mat, L, k = 1) {
   }; mat.needsUpdate = true;
 }
 
+/* the sky: a photograph by day; by night a drawn one, with the moon, stars and the glow of the city (uN 2: the same sky as a light source) */
+const MOON = new T.Vector3(1, 0.3, -0.13).normalize();
+const DOME = `
+  varying vec3 vD; uniform sampler2D t; uniform float uS, uK, uN; uniform vec3 uM;
+  float h3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+  float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1., 0., 0.)), f.x), mix(h3(i + vec3(0., 1., 0.)), h3(i + vec3(1., 1., 0.)), f.x), f.y), mix(mix(h3(i + vec3(0., 0., 1.)), h3(i + vec3(1., 0., 1.)), f.x), mix(h3(i + vec3(0., 1., 1.)), h3(i + 1.), f.x), f.y), f.z); }
+  void main() {
+    vec3 d = normalize(vD);
+    if (uN < .5) { float u = atan(d.z, d.x) * .15915494 + .5 - uS, v = acos(clamp(d.y, -1., 1.)) / 3.14159265 / .5625; gl_FragColor = vec4(textureLod(t, vec2(u, 1. - min(v, .999)), 0.).rgb * uK, 1.); return; }
+    float h = max(d.y, 0.); vec3 c = mix(vec3(.030, .046, .115), vec3(.006, .011, .036), smoothstep(0., .55, h)) + vec3(.105, .060, .062) * exp(-h * 8.);
+    if (uN > 1.5) { gl_FragColor = vec4(c * 2.2 + vec3(.05, .06, .10), 1.); return; }
+    vec3 q = d * 150., k = floor(q); float s = h3(k); vec3 o = vec3(h3(k + 7.), h3(k + 13.), h3(k + 19.)) * .5 + .25; c += mix(vec3(.75, .85, 1.), vec3(1., .88, .7), h3(k + 3.)) * step(.986, s) * smoothstep(.26, .05, length(q - k - o)) * (.25 + 1.1 * h3(k + 5.)) * smoothstep(.04, .3, h);
+    float a = acos(clamp(dot(d, uM), -1., 1.)), R = .021; float cl = smoothstep(.5, .85, n3(vec3(d.x * 3., d.y * 11., d.z * 5.)) * .65 + n3(vec3(d.x * 8., d.y * 26., d.z * 13.)) * .35); c = mix(c, vec3(.05, .055, .085) + vec3(.16, .17, .2) * exp(-a * 5.), cl * .7);
+    c += vec3(.55, .62, .8) * (.22 * exp(-a * 16.) + .05 * exp(-a * 4.)); float m = smoothstep(R, R - .0012, a); c = mix(c, vec3(1.9, 1.85, 1.65) * (.62 + .38 * smoothstep(.3, .62, n3(d * 95.) * .7 + n3(d * 230.) * .3)), m);
+    gl_FragColor = vec4(c, 1.);
+  }`;
+
 export class Look {
   constructor(canvas, lite) {
     this.lite = lite; this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -100,17 +117,18 @@ export class Look {
   async sky(scene, manager) {
     const hl = new T.HDRLoader(manager), tl = new T.TextureLoader(manager), pm = new T.PMREMGenerator(this.r), roll = (t, s) => { const { data, width: w, height: h } = t.image, k = Math.round(s * w), o = data.slice(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = (y * w + x) * 4, b = (y * w + ((x + k) % w)) * 4; for (let c = 0; c < 4; c++) data[b + c] = o[a + c]; } t.needsUpdate = true; };
     // sun position measured from each sky picture; the shift turns the sky so the light rakes along the street
-    const S = { day: { shift: -0.026, u: 0.5947, v: 0.2324, sun: 0xfff1dc, int: 4.3, env: 1.3, exp: 1.12, fog: 0xcfdeee, near: 45, far: 260, bloom: 0.12, th: 1.6 }, dusk: { shift: -0.07, u: 0.5898, v: 0.4316, sun: 0xff9d6b, int: 0.7, env: 0.3, exp: 0.98, fog: 0x5b5878, near: 25, far: 220, bloom: 0.42, th: 1.1 } };
-    this.S = S; await Promise.all(Object.keys(S).map(async (n) => {
+    const S = { day: { shift: -0.026, u: 0.5947, v: 0.2324, sun: 0xfff1dc, int: 4.3, env: 1.3, exp: 1.12, fog: 0xcfdeee, near: 45, far: 260, bloom: 0.12, th: 1.6 }, night: { sky: 1, sun: 0xa9bfff, int: 0.55, env: 0.8, exp: 1.2, fog: 0x10162a, near: 30, far: 240, bloom: 0.5, th: 1.0, dir: MOON } };
+    this.S = S; await Promise.all(['day'].map(async (n) => {
       const [env, img] = await Promise.all([hl.loadAsync(TEX + n + '_env.hdr'), tl.loadAsync(TEX + n + '_sky.webp')]); env.mapping = T.EquirectangularReflectionMapping; roll(env, S[n].shift); S[n].env3 = pm.fromEquirectangular(env).texture; env.dispose();
       img.colorSpace = T.SRGBColorSpace; img.wrapS = T.RepeatWrapping; img.generateMipmaps = false; img.minFilter = T.LinearFilter; S[n].img = img; const ph = (S[n].u + S[n].shift - 0.5) * 2 * Math.PI, el = Math.PI / 2 - S[n].v * Math.PI; S[n].dir = new T.Vector3(Math.cos(ph) * Math.cos(el), Math.sin(el), Math.sin(ph) * Math.cos(el));
-    })); pm.dispose();
-    this.dome = new T.Mesh(new T.SphereGeometry(380, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { t: U(null), uS: U(0), uK: U(1) }, vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w * .999999; }', fragmentShader: 'varying vec3 vD; uniform sampler2D t; uniform float uS, uK; void main() { vec3 d = normalize(vD); float u = atan(d.z, d.x) * .15915494 + .5 - uS, v = acos(clamp(d.y, -1., 1.)) / 3.14159265 / .5625; vec3 c = textureLod(t, vec2(u, 1. - min(v, .999)), 0.).rgb; gl_FragColor = vec4(c * uK, 1.); }' }));
+    }));
+    this.dome = new T.Mesh(new T.SphereGeometry(380, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { t: U(null), uS: U(0), uK: U(1), uN: U(0), uM: U(MOON) }, vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w * .999999; }', fragmentShader: DOME }));
+    { const e = new T.Scene(), m = this.dome.material.clone(); m.uniforms.uN.value = 2; m.uniforms.t.value = S.day.img; e.add(new T.Mesh(this.dome.geometry, m)); S.night.env3 = pm.fromScene(e, 0, 1, 500).texture; m.dispose(); } pm.dispose();
     this.dome.frustumCulled = false; this.dome.renderOrder = -1; scene.add(this.dome, this.sun, this.sun.target); scene.fog = new T.Fog(0xffffff, 40, 200); this.scene = scene;
   }
-  time(dusk) {
-    const s = this.S[dusk ? 'dusk' : 'day'], sc = this.scene; this.cur = s; sc.environment = s.env3; sc.environmentIntensity = s.env; this.dome.material.uniforms.t.value = s.img; this.dome.material.uniforms.uS.value = s.shift; this.dome.material.uniforms.uK.value = dusk ? 1.0 : 1.75;
-    this.sun.color.set(s.sun); this.sun.intensity = s.int; sc.fog.color.set(s.fog); sc.fog.near = s.near; sc.fog.far = s.far; this.f.uExp.value = s.exp; this.f.uBloom.value = s.bloom; this.br.uniforms.uT.value = s.th; this.refl.wet.value = dusk && !this.lite ? 1 : 0;
+  time(night) {
+    const s = this.S[night ? 'night' : 'day'], sc = this.scene, u = this.dome.material.uniforms; this.cur = s; sc.environment = s.env3; sc.environmentIntensity = s.env; u.t.value = this.S.day.img; u.uS.value = this.S.day.shift; u.uK.value = 1.75; u.uN.value = night ? 1 : 0;
+    this.sun.color.set(s.sun); this.sun.intensity = s.int; sc.fog.color.set(s.fog); sc.fog.near = s.near; sc.fog.far = s.far; this.f.uExp.value = s.exp; this.f.uBloom.value = s.bloom; this.br.uniforms.uT.value = s.th; this.refl.wet.value = night && !this.lite ? 1 : 0;
   }
   size(w, h, pr) {
     this.w = w; this.h = h; this.pr = pr; this.r.setPixelRatio(pr); this.r.setSize(w, h, false); const W = Math.max(2, Math.round(w * pr)), H = Math.max(2, Math.round(h * pr)); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
