@@ -34,7 +34,7 @@ export class Person {
     Object.assign(this, { x, z, y: groundY(x, z), dir, v: 0, w: 0, vz: 0, kind: 'person', stride: STRIDE[who] || 1.2, h: who === 'child' ? 1.42 : 1.75, blink: Math.random() * 4, hy: 0, hp: 0, glance: 0, gt: 0, smile: 0, special: 0, mood: 0 }); scene.add(o); this.place();
   }
   /* people outside the picture are not drawn or animated; distant ones cast no shadow */
-  seen(W) { if (!W || !W.frustum) return true; ball.center.set(this.x, this.y + 0.9, this.z); const d = Math.hypot(this.x - W.eye.x, this.z - W.eye.z), v = d < 4 || W.frustum.intersectsSphere(ball), sh = d < 28; this.o.visible = v; if (sh !== this.sh) { this.sh = sh; this.o.traverse((m) => { if (m.isMesh) m.castShadow = sh && m.material.name !== 'opacity'; }); } return v; }
+  seen(W) { if (!W || !W.frustum) return true; ball.center.set(this.x, this.y + 0.9, this.z); const d = Math.hypot(this.x - W.eye.x, this.z - W.eye.z), v = d < 4 || W.frustum.intersectsSphere(ball), sh = d < 28 && !this.inside; this.o.visible = v; if (sh !== this.sh) { this.sh = sh; this.o.traverse((m) => { if (m.isMesh) m.castShadow = sh && m.material.name !== 'opacity'; }); } return v; }
   place() { this.o.position.set(this.x, this.y, this.z); this.o.rotation.y = this.dir; }
   hold(clip) { for (const k in this.act) this.act[k].setEffectiveWeight(k === clip ? 1 : 0); this.fixed = clip; }
   sit(y) { this.hold('sit'); this.sitting = true; this.y = y; this.h = 1.3; this.place(); }
