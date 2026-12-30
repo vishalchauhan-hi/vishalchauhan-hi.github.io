@@ -245,7 +245,7 @@
     "links": [],
     "steps": [],
     "note": "Details will follow after publication.",
-  "hook": "How should a service robot talk to the people around it?"
+    "hook": "How should a service robot talk to the people around it?"
   },
   {
     "slug": "colored-shared-spaces",
@@ -344,6 +344,85 @@
             "h": 883,
             "fit": "contain",
             "caption": "how the persona watches each video and decides: stop, or go on."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "robot-demo-quality",
+    "title": "Robot Demonstration Quality",
+    "subtitle": "Finding bad recordings before a robot learns from them, and repairing them",
+    "years": "2026",
+    "tags": [
+      "robot learning",
+      "imitation learning",
+      "vision-language-action",
+      "data quality",
+      "simulation"
+    ],
+    "image": "assets/images/projects/robot-demo-quality-test.webp",
+    "imageAlt": "Study diagram: 300 recordings, 182 of them with late commands, are left in, deleted or repaired before the same training. Test success is 23.7% left in, 37.3% deleted and 58.2% repaired; healthy recordings give 56.0%",
+    "summary": "Robots learn by copying recordings of people, and some of those recordings are broken. When commands were stored too late, measuring the delay and moving them back worked better than deleting the recordings: 58.2% test success against 37.3%, in simulation.",
+    "facts": [
+      [
+        "Year",
+        "2026"
+      ],
+      [
+        "Code",
+        "<a href=\"https://github.com/vishalchauhan-hi/robot-demo-quality\" target=\"_blank\" rel=\"noopener\">robot-demo-quality on GitHub ↗</a>"
+      ],
+      [
+        "Data",
+        "Open human demonstrations from <a href=\"https://robomimic.github.io\" target=\"_blank\" rel=\"noopener\">robomimic ↗</a>"
+      ],
+      [
+        "Model",
+        "SmolVLA for the repair test; 200 small policies for the checks"
+      ],
+      [
+        "Status",
+        "Finished, with all results in the repository"
+      ],
+      [
+        "License",
+        "MIT"
+      ]
+    ],
+    "links": [
+      {
+        "label": "Code and results on GitHub ↗",
+        "href": "https://github.com/vishalchauhan-hi/robot-demo-quality"
+      }
+    ],
+    "steps": [],
+    "status": "code and results",
+    "note": "The repair also beat deleting when the delay changed during a recording. Slow or clumsy recordings that still succeed are different: on the harder task, removing them did not help. The delays were added on purpose and every test ran in simulation, so a real robot is still to be tried.",
+    "hook": "A robot’s training recording is broken. Delete it, or repair it?",
+    "galleries": [
+      {
+        "title": "What goes wrong, and the repair",
+        "layout": "wide",
+        "items": [
+          {
+            "src": "assets/images/projects/robot-demo-quality-idea.webp",
+            "w": 1800,
+            "h": 1072,
+            "caption": "one recording: as it happened, stored 0.4 seconds late, and repaired."
+          }
+        ]
+      },
+      {
+        "title": "The robot being tested",
+        "layout": "wide",
+        "items": [
+          {
+            "src": "assets/images/projects/robot-demo-quality-trials.webp",
+            "still": "assets/images/projects/robot-demo-quality-trials-still.webp",
+            "w": 800,
+            "h": 400,
+            "caption": "eight test trials of one policy. green is success, red is failure."
           }
         ]
       }
