@@ -93,6 +93,8 @@
 /* single: one picture, shown at a comfortable size */
 .pj-gallery.is-single { grid-template-columns: minmax(0, 480px); }
 .pj-gallery.is-single img { height: auto; aspect-ratio: 1; }
+.pj-gallery.is-wide { grid-template-columns: minmax(0, 880px); }
+.pj-gallery.is-wide img { height: auto; }
 
 .pj-people { color: var(--ink-soft); font-size: .98rem; line-height: 1.8; max-width: 70ch; }
 .pj-more { list-style: none; margin: 0 0 1rem; padding: 0; }
@@ -128,7 +130,7 @@
   .pj-steps.is-timeline .pj-step { border-left: 2px solid var(--rule); padding-left: 1rem; }
   .pj-when { text-align: left; display: flex; align-items: baseline; gap: .6rem; }
   .pj-thumb { max-width: 300px; margin-top: .7rem; }
-  .pj-gallery, .pj-gallery.is-single { grid-template-columns: 1fr; }
+  .pj-gallery, .pj-gallery.is-single, .pj-gallery.is-wide { grid-template-columns: 1fr; }
   .pj-gallery img { height: auto; }
   .pj-gallery.is-mosaic figure:first-child { grid-column: auto; grid-row: auto; }
   .pj-gallery.is-mosaic figure:first-child img { min-height: 0; }

@@ -171,7 +171,7 @@ function paperCard(s, n) {
             <a class="pj-thumb" href="${s.href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img width="${s.img.w}" height="${s.img.h}" loading="lazy" decoding="async" src="${s.img.src}" alt="" /></a>` : ''}
           </li>`;
 }
-/* a gallery: "grid" (three across), "mosaic" (first picture large, two beside it) or "single" */
+/* a gallery: "grid" (three across), "mosaic" (first picture large, two beside it), "single" or "wide" (one full-width figure) */
 function galleryImg(g) {
   const cls = [g.fit === 'contain' ? 'is-contain' : '', g.pixel ? 'is-pixel' : ''].filter(Boolean).join(' ');
   const img = `<img${cls ? ` class="${cls}"` : ''} width="${g.w}" height="${g.h}" loading="lazy" decoding="async" src="${g.src}" alt="${esc(g.caption)}" />`;
@@ -243,7 +243,7 @@ function listPage(all) {
               ${p.hook ? `<p class="pj-hook">${esc(p.hook)}</p>` : ''}
               <p class="pj-blurb">${p.summary}</p>
               ${tags(p)}
-              <p class="pj-card-foot"><span class="pj-count">${p.steps.length ? `${p.steps.length} paper${p.steps.length > 1 ? 's' : ''}` : 'in progress'}</span>${video(p) ? `<a class="pj-video" href="${video(p).href}" target="_blank" rel="noopener">Video ↗</a>` : ''}</p>
+              <p class="pj-card-foot"><span class="pj-count">${p.steps.length ? `${p.steps.length} paper${p.steps.length > 1 ? 's' : ''}` : (p.status || 'in progress')}</span>${video(p) ? `<a class="pj-video" href="${video(p).href}" target="_blank" rel="noopener">Video ↗</a>` : ''}</p>
             </div>
           </li>`).join('\n');
   const body = `    <section>
