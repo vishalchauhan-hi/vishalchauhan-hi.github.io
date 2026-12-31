@@ -7,10 +7,11 @@
   nav.scrollLeft = Math.max(0, cur.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2);
 })();
 
-/* Footer year: keeps "© <year>" current without editing every page. */
+/* Footer year: moves "© <year>" forward each New Year without editing every page.
+   It never goes below the year written in the page. */
 (function () {
-  var y = String(new Date().getFullYear());
-  document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = y; });
+  var y = new Date().getFullYear();
+  document.querySelectorAll('[data-year]').forEach(function (el) { if (y > Number(el.textContent)) el.textContent = y; });
 })();
 
 /* Links to other websites open in a new tab, so this site stays open behind
