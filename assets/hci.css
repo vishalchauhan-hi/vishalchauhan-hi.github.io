@@ -445,6 +445,12 @@ html #research .rs-signal-pulse { display: none; }
 /* future mobility on the street: air taxi, delivery drone, charging lane */
 .street .nav-light.red { fill: #ff6b5a; }
 .street .nav-light.green { fill: #5ee08a; }
+.street .gift-box { fill: #f0705a; }
+.street .gift-side { fill: #c94a3c; opacity: .45; }
+.street .gift-ribbon { fill: #ffd34f; }
+.street .gift-bow { fill: #3fb3a6; stroke: currentColor; stroke-width: .45; stroke-linejoin: round; }
+.street .drone-wash { fill: #6fb4e8; }
+[data-theme="dark"] .street .drone-wash { fill: #3d7fb0; }
 .street .drone-line { fill: none; stroke: currentColor; stroke-width: .6; stroke-dasharray: 1.4 1.6; opacity: .55; }
 .street .charge-coil { fill: none; stroke: currentColor; stroke-width: .9; opacity: .18; transition: opacity .4s, stroke .4s; }
 .street .st-charge.on .charge-coil { stroke: var(--ehmi); opacity: .55; }
