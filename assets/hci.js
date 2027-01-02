@@ -871,8 +871,12 @@
     (function () {
       droneLine = el('path', { 'class': 'drone-line' }, gDrone);
       droneBox = el('g', {}, gDrone);
-      el('rect', { 'class': 'fill-car', x: -3.4, y: 0, width: 6.8, height: 5.2 }, droneBox);
-      el('path', { 'class': 'pencil', d: stroke(-3.4, 0, 3.4, 0, 0.08) + stroke(3.4, 0, 3.4, 5.2, 0.08) + stroke(3.4, 5.2, -3.4, 5.2, 0.08) + stroke(-3.4, 5.2, -3.4, 0, 0.08) + stroke(0, 0, 0, 5.2, 0.05) }, droneBox);
+      el('rect', { 'class': 'gift-box', x: -3.4, y: 0, width: 6.8, height: 5.2 }, droneBox);          // a bright parcel with a ribbon and a bow
+      el('path', { 'class': 'gift-side', d: 'M1.9 0H3.4V5.2H1.9Z' }, droneBox);
+      el('path', { 'class': 'gift-ribbon', d: 'M-0.8 0H0.8V5.2H-0.8ZM-3.4 1.9H3.4V3.1H-3.4Z' }, droneBox);
+      el('path', { 'class': 'gift-bow', d: 'M0 0Q-3.4 -3 -3 -0.6Q-2.6 0.4 0 0Q3.4 -3 3 -0.6Q2.6 0.4 0 0Z' }, droneBox);
+      el('path', { 'class': 'pencil', d: stroke(-3.4, 0, 3.4, 0, 0.08) + stroke(3.4, 0, 3.4, 5.2, 0.08) + stroke(3.4, 5.2, -3.4, 5.2, 0.08) + stroke(-3.4, 5.2, -3.4, 0, 0.08) }, droneBox);
+      el('ellipse', { 'class': 'drone-wash', cx: 0, cy: 0, rx: 4.2, ry: 1.8 }, gDrone);
       droneBody = el('path', { 'class': 'pencil', d: ellipse(0, 0, 4.2, 1.8, 0.1) + stroke(-4, -0.6, -11, -2.6, 0.08) + stroke(4, -0.6, 11, -2.6, 0.08) +
                                                      stroke(-2, 1.8, -3.4, 3.8, 0.06) + stroke(2, 1.8, 3.4, 3.8, 0.06) }, gDrone);
       droneRotors = el('path', { 'class': 'pencil soft' }, gDrone);
