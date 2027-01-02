@@ -4,6 +4,7 @@ import * as T from './three.bundle.js';
 import { Kit, groundY, KERB, ROAD } from './world.js';
 import { aim, rotW, reach } from './people.js';
 import { wear } from './suit.js';
+import { Waiter } from './robots.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, v3 = (x, y, z) => new T.Vector3(x, y, z);
 const M = { body: new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.32, clearcoat: 0.8 }), dark: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), metal: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.85 }), glass: new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.04, metalness: 0.2, ior: 1.8 }), lit: new T.MeshBasicMaterial({ vertexColors: true }) };
 const kit = () => { const k = new Kit(); k.at(0, 0, 0); return k; }, R = (w, h, d, r) => new T.RoundedBoxGeometry(w, h, d, 4, r);
@@ -122,7 +123,7 @@ class Leaves {
 }
 
 export function buildWonders(scene, W, world, lite) {
-  const taxi = new Taxi(scene), drone = new Drone(scene, world.parcel), charge = new Charge(scene), leaves = new Leaves(scene, lite ? 60 : 220), walk = []; let fly = null, comp = null; const all = { taxi, drone, charge, fly: null };
+  const taxi = new Taxi(scene), drone = new Drone(scene, world.parcel), charge = new Charge(scene), leaves = new Leaves(scene, lite ? 60 : 220), waiter = new Waiter(scene, { ...world.mats, lit: M.lit }, world.cafe), walk = [waiter]; W.things.push(waiter); let fly = null, comp = null; const all = { waiter, taxi, drone, charge, fly: null };
   return { all, night() {}, noReflect: [charge.o],
     late(G, mk, owner, elder, kid) { fly = all.fly = new Flyer(G.red, G.flightsuit, scene); fly.kid = kid; fly.kind = 'flying person'; all.balloon = new Balloon(scene, kid); const c = all.cyclist = new Cyclist(G.mint, scene), d = all.dog = new Dog(G.dog, scene, owner); comp = all.companion = new Companion(scene, elder); W.things.push(c, d, comp); walk.push(c, d, comp); this.t0 = W.t; },
     step(dt) { W.sky = null; const u = fly ? (W.t - this.t0) % 52 : -1; taxi.step(dt, W, u - 26); if (fly) { fly.step(dt, W, u); all.balloon.step(dt, W, u, fly); const n = u > CATCH + 0.6 && u < LAND ? 2 : u > SLIP + 0.3 && u < SLIP + 3 ? 1 : 0; if (n && n !== this.told && Math.hypot(W.you.x - 2, W.you.z - 7) < 16) W.onFly?.(n); this.told = n; } drone.step(dt, W); charge.step(W); leaves.step(W); for (const w of walk) w.step(dt, W); } };
