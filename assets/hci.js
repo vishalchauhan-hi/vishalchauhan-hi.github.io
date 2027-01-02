@@ -179,15 +179,17 @@
          the building fronts stand up along the top edge (ground line y = 0) */
       var G = 0, FL = 22, UP = 14;                      // ground-floor and upper-floor heights
       function wash(cls, x, y, w, hh) { return '<rect class="' + cls + '" x="' + f(x + 1.5) + '" y="' + f(y + 1) + '" width="' + f(w) + '" height="' + f(hh) + '"/>'; }
+      function pane(c, x, y, w, hh) { return '<rect class="win-fill w' + c + '" x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(hh) + '"/>'; }   // coloured window glass
       function windows(x, w, floors, top) {
         var s = '', n = Math.max(2, Math.round(w / 22)), gap = w / n, k, fl;
-        var glow = '';                                     // at night some windows are lit (see .win-glow)
+        var fills = '', glow = '';                                     // at night some windows are lit (see .win-glow)
         for (fl = 0; fl < floors; fl++) for (k = 0; k < n; k++) {
           s += rect(x + k * gap + gap * 0.25, top + fl * UP + 3, gap * 0.5, UP - 7, 0.25);
+          fills += pane((Math.round(x / 9) + k + fl * 2) % 5, x + k * gap + gap * 0.25, top + fl * UP + 3, gap * 0.5, UP - 7);
           if ((Math.round(x) * 3 + k * 7 + fl * 5) % 5 < 3)
             glow += '<rect class="win-glow" x="' + f(x + k * gap + gap * 0.25) + '" y="' + f(top + fl * UP + 3) + '" width="' + f(gap * 0.5) + '" height="' + (UP - 7) + '"/>';
         }
-        return glow + path(s, 'pencil soft');
+        return fills + glow + path(s, 'pencil soft');
       }
       function building(x, w, floors, kind, label) {
         var hh = kind === 'konbini' ? 46 : FL + floors * UP, top = G - hh, s = '';
@@ -204,7 +206,7 @@
         s += path(line(x, G, x, top, 0.5) + line(x + w, G, x + w, top, 0.5) + line(x - 3, top, x + w + 3, top, 0.5) + line(x - 1, top + 3, x + w + 1, top + 3, 0.25));
         if (kind !== 'konbini') s += windows(x + 3, w - 6, floors, top + 4);
         if (kind === 'cafe') {                             // striped awning, big window, a menu board
-          s += path(rect(x + 6, G - 15, w - 26, 15, 0.3)) + path(rect(x + w - 16, G - 16, 10, 16, 0.3));
+          s += pane(2, x + 6, G - 15, w - 26, 15) + path(rect(x + 6, G - 15, w - 26, 15, 0.3)) + path(rect(x + w - 16, G - 16, 10, 16, 0.3));
           var aw = '', st = '', xx;
           for (xx = x + 2; xx < x + w - 2; xx += 8) { aw += 'M' + f(xx) + ' ' + f(G - 18) + 'Q' + f(xx + 4) + ' ' + f(G - 15 + j(0.4)) + ' ' + f(xx + 8) + ' ' + f(G - 18); st += stroke(xx, G - 23, xx, G - 18, 0.15); }
           s += wash('awning-wash', x + 2, G - 23, w - 4, 6) + path(line(x + 1, G - 23, x + w - 1, G - 23, 0.3) + aw) + path(st, 'pencil soft');
@@ -212,14 +214,14 @@
         } else if (kind === 'konbini') {                   // one storey, a sign band over an open front
           s += wash('sign-wash', x + 2, top + 4, w - 4, 6) + path(rect(x + 2, top + 4, w - 4, 6, 0.25));   // open to the street: the people and the robot inside are drawn with the other robots
         } else if (kind === 'books') {                     // shelves of book spines, a vertical sign
-          s += path(rect(x + 4, G - 15, w - 20, 15, 0.3)) + path(rect(x + w - 13, G - 16, 9, 16, 0.3));
+          s += pane(3, x + 4, G - 15, w - 20, 15) + path(rect(x + 4, G - 15, w - 20, 15, 0.3)) + path(rect(x + w - 13, G - 16, 9, 16, 0.3));
           var spines = '';
           for (xx = x + 6; xx < x + w - 18; xx += 2.6) spines += stroke(xx, G - 7, xx + j(0.3), G - 12 - r() * 2, 0.1);
           s += path(spines + line(x + 5, G - 6.5, x + w - 17, G - 6.5, 0.1), 'pencil soft');
           s += wash('sign-wash', x + w + 1, top + 10, 7, 22) + path(rect(x + w + 1, top + 10, 7, 22, 0.2));
         } else if (kind === 'studio') {                    // the design studio: through the window, the work in progress
           var wx = x + 5, wy = G - 18;
-          s += path(box(wx, wy, 57, 18, 0.3)) + path(box(x + w - 18, G - 17, 11, 17, 0.25) + stroke(x + w - 9.6, G - 9, x + w - 9.6, G - 7.6, 0.05));
+          s += pane(0, wx, wy, 57, 18) + path(box(wx, wy, 57, 18, 0.3)) + path(box(x + w - 18, G - 17, 11, 17, 0.25) + stroke(x + w - 9.6, G - 9, x + w - 9.6, G - 7.6, 0.05));
           var notes = '', washes = ['tactile-wash', 'awning-wash', 'sign-wash', 'tree-wash'], nx, ny, q = 0;
           for (ny = 0; ny < 2; ny++) for (nx = 0; nx < 5; nx++, q++) {      // sticky notes on the wall
             if (q === 3 || q === 8) continue;
@@ -235,7 +237,7 @@
                path(box(wx + 43.6, G - 8.6, 5.4, 3.6, 0.08) + stroke(wx + 46.3, G - 8.6, wx + 46.3, G - 14.6, 0.08) + ellipse(wx + 46.3, G - 15, 3.4, 0.9, 0.06) +     // a half-built pole
                     stroke(wx + 51, G - 5.2, wx + 54, G - 6.4, 0.06) + stroke(wx + 52.4, G - 5.2, wx + 51.4, G - 7.4, 0.06));
         } else {                                           // a plain office front
-          s += path(rect(x + w / 2 - 7, G - 16, 14, 16, 0.3) + rect(x + 4, G - 12, w / 2 - 14, 8, 0.2) + rect(x + w / 2 + 10, G - 12, w / 2 - 14, 8, 0.2), 'pencil soft');
+          s += pane(0, x + 4, G - 12, w / 2 - 14, 8) + pane(0, x + w / 2 + 10, G - 12, w / 2 - 14, 8) + path(rect(x + w / 2 - 7, G - 16, 14, 16, 0.3) + rect(x + 4, G - 12, w / 2 - 14, 8, 0.2) + rect(x + w / 2 + 10, G - 12, w / 2 - 14, 8, 0.2), 'pencil soft');
         }
         if (label) s += text(kind === 'konbini' ? x + 19 : x + w / 2, top - 4, label, 'note-txt small', 'middle');
         return s;
@@ -1123,6 +1125,8 @@ var v = visitor(o.at[0], o.at[1]), lx = v ? v.dx * 0.7 : o.look * 0.75, ly = v ?
     (function () {
       var g = el('g', { transform: 'translate(' + HX + ' 0)' }, gHome), W = 84, H = -42;
       el('rect', { 'class': 'win-glow home-light', x: 0, y: H, width: W, height: -H }, g);
+      el('circle', { 'class': 'win-fill w0', cx: W / 2, cy: -49, r: 2.8 }, g);
+      el('rect', { 'class': 'win-fill w3', x: 3.6, y: -38, width: 8.4, height: 7 }, g);
       qp(qs(0, 0, 0, H, 0.4) + qs(W, 0, W, H, 0.4) + qs(-5, H, W / 2, -60, 0.5) + qs(W / 2, -60, W + 5, H, 0.5) + qs(-5, H, W + 5, H, 0.4) + qs(0, -0.4, W, -0.4, 0.3), g, 'pencil wall');
       qp(qs(7, H - 2.4, W / 2, -57.4, 0.3) + qs(W / 2, -57.4, W - 7, H - 2.4, 0.3) + qe(W / 2, -49, 2.8, 2.8, 0.15) +                                  // roof edge, round attic window
          qs(3.6, -38, 12, -38, 0.1) + qs(12, -38, 12, -31, 0.1) + qs(12, -31, 3.6, -31, 0.1) + qs(3.6, -31, 3.6, -38, 0.1) + qs(4.6, -32.4, 7.4, -36, 0.1) + qs(7.4, -36, 11, -32.4, 0.1), g, 'pencil soft');   // a picture

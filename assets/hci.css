@@ -356,7 +356,15 @@ html #research .rs-signal-pulse { display: none; }
 .street .st-mate .pencil { stroke-width: .85; }
 .street .st-mate .pencil.way { stroke-width: 1.3; stroke-dasharray: 3 2.4; }
 .street .st-mate .pencil.wall { stroke-width: 1.15; }
-.street .win-glow.home-light { opacity: .1; }
+.street .win-glow.home-light { opacity: .3; }
+/* coloured window glass */
+.street .win-fill { opacity: .5; }
+.street .win-fill.w0 { fill: #86c3ea; }
+.street .win-fill.w1 { fill: #f4a08a; }
+.street .win-fill.w2 { fill: #f7cf66; }
+.street .win-fill.w3 { fill: #8ccfae; }
+.street .win-fill.w4 { fill: #b7a3e3; }
+[data-theme="dark"] .street .win-fill { opacity: .34; }
 .street .bot-eye { fill: #2b2a27; }
 .street .bot-spoke { fill: none; stroke: #b8b4aa; stroke-width: .6; }
 .street .limb-line { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
