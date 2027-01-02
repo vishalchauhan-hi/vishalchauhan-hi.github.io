@@ -108,7 +108,7 @@ export async function buildLife(scene, load, world, lite) {
   const apart = (p) => { for (const o of world.obstacles) { const dx = p.x - o[0], dz = p.z - o[1], d = Math.hypot(dx, dz) || 0.01, m = o[2] + 0.18; if (d < m) { p.x += dx / d * (m - d) * 0.3; p.z += dz / d * (m - d) * 0.3; } } };
   /* nobody walks through anybody. Everyone is a circle on the ground (the bicycle and the dog, being long, are three).
      Whoever is on the move gives way; people who sit or stand, and the bigger machines, stay where they are */
-  const SIZE = { cyclist: [0.3, 0.6], dog: [0.17, 0.24], 'companion robot': [0.27, 0], 'delivery robot': [0.42, 0], 'smart pole': [0.4, 0] }, FIRM = new Set(['flying person', 'cyclist', 'delivery robot', 'smart pole']);
+  const SIZE = { cyclist: [0.3, 0.6], dog: [0.17, 0.24], 'companion robot': [0.27, 0], 'humanoid robot': [0.32, 0], 'delivery robot': [0.42, 0], 'smart pole': [0.4, 0] }, FIRM = new Set(['humanoid robot', 'flying person', 'cyclist', 'delivery robot', 'smart pole']);
   const solids = () => [...W.people, ...W.things].filter((q) => q !== pole || W.poleOn), circles = (q) => { const [r, e] = SIZE[q.kind] || [q.who === 'child' ? 0.22 : 0.27, 0]; if (!e) return [[q.x, q.z, r]]; const a = Math.sin(q.dir) * e, b = Math.cos(q.dir) * e; return [[q.x + a, q.z + b, r], [q.x, q.z, r], [q.x - a, q.z - b, r]]; };
   const together = (a, b) => (a.lead === b || b.lead === a) && (a.kind !== 'person' || b.kind !== 'person') ? 0.8 : 1;                      // a dog may brush its owner's leg
   const yields = (q) => q.sitting || still.includes(q) || FIRM.has(q.kind) ? 0 : q === you ? (you.v > 0.3 ? 1 : 0.12) : 1;

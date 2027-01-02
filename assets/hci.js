@@ -190,7 +190,7 @@
         return glow + path(s, 'pencil soft');
       }
       function building(x, w, floors, kind, label) {
-        var hh = FL + floors * UP, top = G - hh, s = '';
+        var hh = kind === 'konbini' ? 46 : FL + floors * UP, top = G - hh, s = '';
         if (kind === 'house') {                            // two-storey house with a gable roof
           s += path(line(x, G, x, top, 0.5) + line(x + w, G, x + w, top, 0.5) +
                     stroke(x - 4, top + 1, x + w / 2, top - 14, 0.4) + stroke(x + w / 2, top - 14, x + w + 4, top + 1, 0.4) + line(x - 4, top + 1, x + w + 4, top + 1, 0.3));
@@ -202,18 +202,15 @@
           return s;
         }
         s += path(line(x, G, x, top, 0.5) + line(x + w, G, x + w, top, 0.5) + line(x - 3, top, x + w + 3, top, 0.5) + line(x - 1, top + 3, x + w + 1, top + 3, 0.25));
-        s += windows(x + 3, w - 6, floors, top + 4);
+        if (kind !== 'konbini') s += windows(x + 3, w - 6, floors, top + 4);
         if (kind === 'cafe') {                             // striped awning, big window, a menu board
           s += path(rect(x + 6, G - 15, w - 26, 15, 0.3)) + path(rect(x + w - 16, G - 16, 10, 16, 0.3));
           var aw = '', st = '', xx;
           for (xx = x + 2; xx < x + w - 2; xx += 8) { aw += 'M' + f(xx) + ' ' + f(G - 18) + 'Q' + f(xx + 4) + ' ' + f(G - 15 + j(0.4)) + ' ' + f(xx + 8) + ' ' + f(G - 18); st += stroke(xx, G - 23, xx, G - 18, 0.15); }
           s += wash('awning-wash', x + 2, G - 23, w - 4, 6) + path(line(x + 1, G - 23, x + w - 1, G - 23, 0.3) + aw) + path(st, 'pencil soft');
           s += path(stroke(x + w + 4, G, x + w + 7, G - 9, 0.15) + stroke(x + w + 10, G, x + w + 7, G - 9, 0.15) + rect(x + w + 3.5, G - 9, 7, 6, 0.15), 'pencil soft');
-        } else if (kind === 'konbini') {                   // glass front with mullions, a sign band
-          s += wash('sign-wash', x + 2, G - FL + 1, w - 4, 6) + path(rect(x + 2, G - FL + 1, w - 4, 6, 0.25));
-          var mull = '';
-          for (xx = x + 4; xx <= x + w - 4; xx += 13) mull += stroke(xx, G - 14, xx, G, 0.15);
-          s += path(rect(x + 3, G - 14, w - 6, 14, 0.3)) + path(mull, 'pencil soft');
+        } else if (kind === 'konbini') {                   // one storey, a sign band over an open front
+          s += wash('sign-wash', x + 2, top + 4, w - 4, 6) + path(rect(x + 2, top + 4, w - 4, 6, 0.25));   // open to the street: the people and the robot inside are drawn with the other robots
         } else if (kind === 'books') {                     // shelves of book spines, a vertical sign
           s += path(rect(x + 4, G - 15, w - 20, 15, 0.3)) + path(rect(x + w - 13, G - 16, 9, 16, 0.3));
           var spines = '';
@@ -231,7 +228,7 @@
             notes += box(sx, sy, 2.8, 2.8, 0.06);
           }
           s += path(notes, 'pencil soft');
-          s += figure(wx + 30, G - 0.6, { s: 0.74, pose: 'stand', dir: 1, wash: 'tree-wash' }) +               // someone testing in a headset
+          s += figure(wx + 30, G - 0.6, { s: 0.74, pose: 'stand', dir: 1, wash: 'tree-wash', plain: true }) +               // someone testing in a headset
                '<rect class="car-tyre" x="' + f(wx + 28.2) + '" y="' + f(G - 15.7) + '" width="4.4" height="2" rx="0.6"/>' +
                path(stroke(wx + 32.6, G - 14.8, wx + 30.4, G - 14.2, 0.05), 'pencil soft');
           s += path(line(wx + 39, G - 5, wx + 55, G - 5, 0.15) + stroke(wx + 41, G - 5, wx + 41, G, 0.1) + stroke(wx + 53, G - 5, wx + 53, G, 0.1), 'pencil soft') +   // workbench
@@ -240,7 +237,7 @@
         } else {                                           // a plain office front
           s += path(rect(x + w / 2 - 7, G - 16, 14, 16, 0.3) + rect(x + 4, G - 12, w / 2 - 14, 8, 0.2) + rect(x + w / 2 + 10, G - 12, w / 2 - 14, 8, 0.2), 'pencil soft');
         }
-        if (label) s += text(x + w / 2, top - 4, label, 'note-txt small', 'middle');
+        if (label) s += text(kind === 'konbini' ? x + 19 : x + w / 2, top - 4, label, 'note-txt small', 'middle');
         return s;
       }
       function vending(x) {                                // a pair of vending machines
@@ -316,6 +313,7 @@
           body += seg(0, sh, -2.2, sh - 3.6) + seg(-2.2, sh - 3.6, -2.2, sh - 6.8) + seg(0, sh, 2.2, sh - 3.4) + seg(2.2, sh - 3.4, 3.2, sh - 6);
         }
         if (o.bag) soft += box(X(-3.8) - (dir < 0 ? 3.2 * sc : 0), Y(hip + 1.6), 3.2 * sc, 3.8 * sc, 0.15) + seg(-2.2, hip + 1.6, 0, sh, 0.15);
+        if (!o.plain) out += '<path class="face" d="M' + f(X(lean + 0.1)) + ' ' + f(Y(headY + 0.5)) + 'v0.1M' + f(X(lean + 1.5)) + ' ' + f(Y(headY + 0.5)) + 'v0.1"/><path class="face smile" d="M' + f(X(lean - 0.1)) + ' ' + f(Y(headY - 0.7)) + 'q' + f(0.9 * dir * sc) + ' ' + f(1.1 * sc) + ' ' + f(1.8 * dir * sc) + ' 0"/>';
         if (o.hair) body += seg(-2.3, headY + 0.6, -2.9, headY - 3.4, 0.25) + seg(-1.9, headY + 1.6, -2.6, headY - 2.6, 0.2);
         return out + path(soft, 'pencil soft') + path(body);
       }
@@ -344,8 +342,6 @@
       h += figure(376, TY - 1, { pose: 'sit', dir: 1, wash: 'tree-wash' }) + table(386, TY - 1, [3]);
       h += path(box(382.6, TY - 14.4, 4.6, 3.6, 0.1) + stroke(381.6, TY - 10.8, 388.4, TY - 10.8, 0.1), 'pencil');       // laptop
       h += path(stroke(394.6, TY - 7.5, 399.6, TY - 7.5, 0.15) + stroke(399.6, TY - 7.5, 400.6, TY - 15.6, 0.2) + stroke(394.8, TY - 7.5, 394.6, TY - 1, 0.15) + stroke(399.6, TY - 7.5, 399.9, TY - 1, 0.15), 'pencil soft');   // an empty chair
-      h += figure(361, TY + 9, { pose: 'walk', dir: -1, wash: 'noren-wash' }) +                                           // the waiter, with a tray
-           path(stroke(352.6, TY - 4.6, 358.4, TY - 4.9, 0.12) + box(354.4, TY - 6.9, 1.7, 2, 0.06) + box(356.6, TY - 6.6, 1.3, 1.7, 0.06));
       // a bench by the crossing: one person reading, one looking at the street
       var BY = 38;
       h += path(line(468, BY - 6.4, 512, BY - 6.4, 0.3) + line(468, BY - 12, 512, BY - 12, 0.25) + line(468, BY - 14.6, 512, BY - 14.6, 0.25) +
@@ -357,11 +353,6 @@
            path(stroke(635.4, 33.2, 639.2, 37.4, 0.1), 'pencil');                                                        // holding hands
       h += figure(742, 30, { pose: 'stand', dir: -1, wash: 'tree-wash', bag: true });
       var front = '';                                      // things on the near pavement that stand in front of the cyclist
-      front += figure(246, 236, { pose: 'walk', dir: 1, wash: 'sign-wash' }) +
-           path(stroke(249.4, 226.6, 262, 232.4, 0.15), 'pencil soft') +                                                 // the lead
-           path(ellipse(266.5, 232, 4.2, 2.1, 0.15) + ellipse(271.6, 229.6, 1.7, 1.5, 0.1) + stroke(272.4, 228.4, 273.2, 226.8, 0.08) +
-                stroke(263.4, 233.4, 263, 236, 0.08) + stroke(265.4, 233.8, 265.6, 236, 0.08) + stroke(268.4, 233.8, 268.6, 236, 0.08) + stroke(269.8, 233.4, 270.4, 236, 0.08) +
-                stroke(262.4, 231.4, 260.2, 229, 0.1));                                                                   // the dog
       front += figure(826, 238, { pose: 'stand', dir: 1, wash: 'awning-wash', hair: true }) + figure(838, 238.4, { pose: 'stand', dir: -1, wash: 'noren-wash', bag: true });
       function companion(x, base, dir) {                   // a co-walker: wheeled base, short mast, a round head with a face
         var s4 = '<rect class="awning-wash" x="' + f(x - 3.6) + '" y="' + f(base - 9.6) + '" width="8.6" height="6.6"/>';
@@ -872,7 +863,7 @@
       gTaxi.setAttribute('transform', 'translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(-2 + Math.sin(tt * 1.3 + 1) * 1.2) + ') scale(1.9)');
     }
 
-    var DRONE_X = 742, DRONE_Y = -68;
+    var DRONE_X = 761, DRONE_Y = -68;
     var gDrone = el('g', { 'class': 'st-drone ar-mobility' }), droneBody, droneRotors, droneLine, droneBox;
     svg.insertBefore(gDrone, gCar);
     (function () {
@@ -884,7 +875,7 @@
                                                      stroke(-2, 1.8, -3.4, 3.8, 0.06) + stroke(2, 1.8, 3.4, 3.8, 0.06) }, gDrone);
       droneRotors = el('path', { 'class': 'pencil soft' }, gDrone);
       el('circle', { 'class': 'nav-light green night-only', cx: 0, cy: 0.4, r: 0.9 }, gDrone);
-      var lab = el('text', { 'class': 'note-txt', x: 15, y: 1, style: 'font-size:7.5px' }, gDrone);
+      var lab = el('text', { 'class': 'note-txt', x: -12.5, y: 2.6, 'text-anchor': 'end', style: 'font-size:7.5px' }, gDrone);
       lab.textContent = 'drone drop';
     })();
     function renderDrone() {
@@ -933,6 +924,330 @@
        rose bushes in red, pink, coral, yellow, white and lilac (no label); across the
        street a strip of tulips in front of the house. The flowers sway a
        little in the breeze (CSS, so reduced motion keeps them still). */
+    /* --- robots with people: two small stories ---
+       On the pavement, a co-walker meets someone walking a dog. It stops, asks,
+       waits for the wave, shows its way round in light on the ground, and passes.
+       In the open house by the crossing, a home robot helps hang the laundry.
+       Reduced motion: both stand still at their clearest moment. */
+    var Q = pencil(23), qs = Q.stroke, qe = Q.ellipse;
+    function qp(d, parent, cls) { return el('path', { 'class': cls || 'pencil', d: d }, parent); }
+    function smooth(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
+    /* faces: eyes that blink, a mouth, and a mood. 'calm' is a small smile, 'busy'
+       looks down at the work, 'happy' has curved eyes, warm cheeks and a wide smile.
+       When you come close, they look at you and smile. */
+    function makeFace(parent, gap, big, cls) {
+      var g = el('g', { 'class': 'mood ' + (cls || '') }, parent), cheeks = el('g', {}, g), e1 = el('path', { 'class': 'face-eye' }, g), m = el('path', { 'class': 'face-mouth' }, g), was = '';
+      [-1, 1].forEach(function (q) { el('ellipse', { 'class': 'face-cheek', cx: q * gap * 1.55, cy: big * 1.25, rx: big * 0.75, ry: big * 0.5 }, cheeks); });
+      return function (mood, dx, dy, seed) {
+        var shut = !reduceMotion && (t + (seed || 0)) % 3.9 < 0.14, key = mood + shut;
+        g.setAttribute('transform', 'translate(' + f(dx) + ' ' + f(dy) + ')');
+        if (key === was) return;
+        was = key; show(cheeks, mood === 'happy');
+        e1.setAttribute('d', [-gap, gap].map(function (x) {
+          return mood === 'happy' ? 'M' + f(x - big) + ' ' + f(big * 0.5) + 'Q' + f(x) + ' ' + f(-big * 1.3) + ' ' + f(x + big) + ' ' + f(big * 0.5)
+               : shut ? 'M' + f(x - big * 0.7) + ' 0H' + f(x + big * 0.7)
+               : mood === 'busy' ? 'M' + f(x) + ' 0V' + f(big * 0.35) : 'M' + f(x) + ' ' + f(-big * 0.35) + 'V' + f(big * 0.35);
+        }).join(''));
+        var w = mood === 'happy' ? gap * 1.15 : mood === 'busy' ? gap * 0.5 : gap * 0.8, my = big * 1.75;
+        m.setAttribute('d', 'M' + f(-w) + ' ' + f(my) + 'Q0 ' + f(my + (mood === 'happy' ? big * 2.1 : mood === 'busy' ? 0 : big)) + ' ' + f(w) + ' ' + f(my) + (mood === 'happy' ? 'Z' : ''));
+      };
+    }
+    function visitor(x, y) {                               // where you are, seen from a face at x, y: null when far away
+      var best = null;
+      [aim, ped].forEach(function (q) {
+        if (!q || reduceMotion) return;
+        var dx = q.x - x, dy = q.y - y, D = Math.hypot(dx, dy);
+        if (D < 62 && (!best || D < best.D)) best = { D: D, dx: dx / (D || 1), dy: dy / (D || 1) };
+      });
+      return best;
+    }
+    function human(parent, wash, hair) {                   // standing, facing right; feet at 0,0. Returns the group of the free arm
+      el('ellipse', { 'class': wash, cx: 0.6, cy: -12.2, rx: 2.6, ry: 4.4 }, parent);
+      el('ellipse', { 'class': 'skin', cx: 0.2, cy: -20.3, rx: 3.1, ry: 3.2 }, parent);
+      qp(qe(0.2, -20.3, 3.1, 3.2, 0.1) + qs(0, -17.1, 0, -9.2, 0.2) + qs(0, -9.2, -1.5, 0, 0.15) + qs(-1.5, 0, -0.3, 0, 0.1) +
+         qs(0, -9.2, 1.5, 0, 0.15) + qs(1.5, 0, 2.7, 0, 0.1) + (hair ? 'M1.6 -23Q-3.4 -24.4 -3.1 -19.6Q-3 -17.4 -3.6 -16.2M-1.6 -23Q-3.6 -21 -2.6 -16.6' : ''), parent);
+      var arm = el('g', {}, parent), face = makeFace(el('g', { transform: 'translate(0.4 -20.7)' }, parent), 1.15, 0.62);
+      arm.face = function (mood, side, x, y, seed) {       // side: 1 when the drawing faces right, -1 when it is mirrored
+        var v = visitor(x, y);
+        if (v) face('happy', v.dx * side * 0.8, v.dy * 0.5, seed); else face(mood, 0.9, mood === 'busy' ? 0.5 : 0, seed);
+      };
+      return arm;
+    }
+    function robotFace(parent, rx, ry) {                   // a round head with two eyes and a smile; returns the eyes
+      el('ellipse', { 'class': 'bot-shell', cx: 0, cy: 0, rx: rx, ry: ry }, parent);
+      qp(qe(0, 0, rx, ry, 0.1) + qs(0, -ry, 0, -ry - 1.8, 0.05), parent);
+      el('circle', { 'class': 'bot-eye', cx: 0, cy: -ry - 2.2, r: 0.6 }, parent);
+      return makeFace(el('g', { transform: 'translate(0 -0.7)' }, parent), 1.6, 0.85);
+    }
+    /* the co-walker and the dog walker */
+    var gMate = el('g', { 'class': 'st-mate ar-hri' }), gWalker = el('g', { 'class': 'st-mate ar-hri' });
+    svg.insertBefore(gWalker, gFront); svg.insertBefore(gMate, gFront);
+    var mate = { mode: 'off', x: 346, v: 0, t0: 0, next: 0.4, roll: 0 }, MATE_ASK = 300, MATE_END = 158;
+    var mateWay = qp('', gMate, 'pencil signal way'), mateBody = el('g', {}, gMate), mateHead, mateSpin, waveArm, dogTail;
+    var mateSay = el('text', { 'class': 'note-txt say', 'text-anchor': 'middle' }, gMate);
+    (function () {
+      el('ellipse', { 'class': 'bot-shadow', cx: 0, cy: 0.2, rx: 7, ry: 1.1 }, mateBody);
+      el('rect', { 'class': 'bot-shell', x: -5, y: -11, width: 10, height: 7.8, rx: 1.6 }, mateBody);
+      el('rect', { 'class': 'awning-wash', x: -4.6, y: -8.6, width: 9.2, height: 4.6 }, mateBody);
+      qp('M-3.4 -11H3.4Q5 -11 5 -9.4V-3.4H-5V-9.4Q-5 -11 -3.4 -11Z' + qs(-4.8, -8.6, 4.8, -8.6, 0.08) + qs(-0.9, -11, -0.9, -14.6, 0.05) + qs(0.9, -11, 0.9, -14.6, 0.05), mateBody);
+      [-3, 3].forEach(function (wx) { el('circle', { 'class': 'bot-tyre', cx: wx, cy: -2.1, r: 2.1 }, mateBody); });
+      mateSpin = qp('', mateBody, 'bot-spoke');
+      var hd = el('g', { transform: 'translate(0 -18)' }, mateBody);
+      mateHead = robotFace(hd, 5, 4.2);
+      // the person, and the dog on its lead
+      var who = el('g', { transform: 'translate(246 236)' }, gWalker);
+      waveArm = human(who, 'sign-wash');
+      qp(qs(0, -16.4, 2.2, -13, 0.15) + qs(2.2, -13, 3.4, -10.4, 0.15), who);
+      qp('M0 0L-2.9 -2.6L-3.5 -6.6', waveArm);
+      qp(qs(249.4, 225.6, 262, 232.2, 0.15), gWalker, 'pencil soft');
+      qp(qe(266.5, 232, 4.2, 2.1, 0.15) + qe(271.6, 229.6, 1.7, 1.5, 0.1) + qs(272.4, 228.4, 273.2, 226.8, 0.08) +
+         qs(263.4, 233.4, 263, 236, 0.08) + qs(265.4, 233.8, 265.6, 236, 0.08) + qs(268.4, 233.8, 268.6, 236, 0.08) + qs(269.8, 233.4, 270.4, 236, 0.08), gWalker);
+      dogTail = qp('M262.4 231.4Q261 230.6 260.2 228.6', gWalker);
+    })();
+    function mateY(x) { return x > 250 ? 239 + 23 * smooth((298 - x) / 28) : 262 - 26 * smooth((228 - x) / 48); }   // round in front of them, and back
+    function stepMate(dt) {
+      if (mate.mode === 'off') {
+        if (t >= mate.next && (!bike || bike.x > 360)) { mate.mode = 'come'; mate.x = 346; mate.v = 0; }
+        return;
+      }
+      var my = mateY(mate.x), near = ped.y > BOT && Math.abs(ped.y - my + 8) < 20 && ped.x < mate.x + 6 && ped.x > mate.x - 34;
+      var age = t - mate.t0, goal = 0;
+      if (mate.mode === 'come') {
+        goal = Math.min(30, 3 + (mate.x - MATE_ASK) * 1.6);
+        if (mate.x <= MATE_ASK + 0.5) { mate.mode = 'ask'; mate.t0 = t; }
+      } else if (mate.mode === 'ask' && age > 3.6) mate.mode = 'go';
+      else if (mate.mode === 'go') {
+        goal = 24;
+        if (mate.x <= MATE_END) { mate.mode = 'off'; mate.next = t + 16; }
+      }
+      if (near) goal = 0;                                  // you are in its way: it waits for you
+      mate.v += (goal - mate.v) * Math.min(1, dt * (near ? 9 : 4));
+      mate.x -= mate.v * dt; mate.roll -= mate.v * dt / 2.4;
+    }
+    function renderMate() {
+      var on = mate.mode !== 'off' || reduceMotion, x = reduceMotion ? MATE_ASK : mate.x, age = t - mate.t0;
+      var ask = reduceMotion || mate.mode === 'ask', go = mate.mode === 'go', waving = reduceMotion || (ask && age > 1.5) || (go && x > 262);
+      waveArm.setAttribute('transform', 'translate(0 -16.4) rotate(' + (waving ? f(reduceMotion ? 0 : Math.sin(t * 9) * 12) : -128) + ')');
+      waveArm.face(waving ? 'happy' : 'calm', 1, 246, 216, 1);
+      var happy = on && x > 215 && x < 330 && !reduceMotion;
+      dogTail.setAttribute('transform', 'rotate(' + f(happy ? Math.sin(t * 16) * 22 : 0) + ' 262.4 231.4)');
+      show(gMate, on); show(mateSay, on && (ask || (go && x < 222 && x > 176)));
+      if (!on) return;
+      var y = mateY(x), nod = go && x < 222 && x > 196 ? Math.sin((222 - x) / 26 * Math.PI) * 1.2 : 0;
+      mateBody.setAttribute('transform', 'translate(' + f(x) + ' ' + f(y) + ') scale(1.15)');
+      var c = Math.cos(mate.roll) * 1.5, s1 = Math.sin(mate.roll) * 1.5;
+      mateSpin.setAttribute('d', [-3, 3].map(function (wx) { return 'M' + f(wx - c) + ' ' + f(-2.1 - s1) + 'L' + f(wx + c) + ' ' + f(-2.1 + s1); }).join(''));
+      var seen = visitor(x, y - 21);                      // it looks at the dog, at the person, ahead, or at you
+      if (seen) mateHead('happy', seen.dx * 1.1, seen.dy * 0.6);
+      else mateHead((ask && age > 1.5) || (go && x < 222) ? 'happy' : 'calm', go && x < 222 ? 0.8 : -0.9, ask && age < 1.5 && !reduceMotion ? 0.6 : nod);
+      var said = ask ? 'may I pass?' : 'thank you';
+      if (mateSay.textContent !== said) mateSay.textContent = said;
+      mateSay.setAttribute('x', f(ask ? x - 7 : x)); mateSay.setAttribute('y', f(y - 30));
+      // its way, in light on the ground: short while it waits, all the way round once it may go
+      var from = x - 8, to = ask && !reduceMotion ? from - Math.max(0, age - 2.1) * 90 : go || reduceMotion ? 186 : from - 12, d = '', px;
+      to = Math.max(186, to);
+      if (from - to > 4) {
+        for (px = from; px > to; px -= 4) d += (d ? 'L' : 'M') + f(px) + ' ' + f(mateY(px) - 0.6);
+        var ty = mateY(to) - 0.6, sl = Math.atan2(mateY(to + 5) - 0.6 - ty, 5), a1 = sl + 0.6, a2 = sl - 0.6;
+        d += 'L' + f(to) + ' ' + f(ty) + 'M' + f(to + 4 * Math.cos(a1)) + ' ' + f(ty + 4 * Math.sin(a1)) + 'L' + f(to) + ' ' + f(ty) + 'L' + f(to + 4 * Math.cos(a2)) + ' ' + f(ty + 4 * Math.sin(a2));
+      }
+      mateWay.setAttribute('d', d);
+    }
+
+    /* a humanoid: two legs, two arms with hands, a shell for a chest and a dark
+       visor with two lights for eyes. pose(): x = where it stands, hx, hy = its
+       hand from there, walk 0..1, dir -1 | 1, two = both hands hold something */
+    var HIP = -13.2, SHO = -21.4;
+    function humanoid(g) {
+      var bot = el('g', {}, g), legs, arms = [], eyes, screen, held, front, hands = [], feet;
+      el('ellipse', { 'class': 'bot-shadow', cx: 0, cy: 0, rx: 6, ry: 1 }, bot);
+      arms[0] = limb(bot);
+      hands[0] = el('circle', { 'class': 'limb-hand', r: 1.15 }, bot);
+      legs = [limb(bot), limb(bot)];
+      feet = [0, 1].map(function () { return el('path', { 'class': 'limb-foot', d: 'M-1.4 0.3V-1Q-1.2 -1.9 0 -1.8L2 -0.8Q2.9 -0.4 2.7 0.3Z' }, bot); });
+      var body = 'M-3 -21.8Q-3.2 -23 -1.8 -23.1H1.8Q3.2 -23 3 -21.8L2.3 -15.4L1.9 -12.6H-1.9L-2.3 -15.4Z';
+      el('path', { 'class': 'bot-shell', d: body }, bot);
+      el('path', { 'class': 'bot-wash', d: 'M-2.6 -21.4H2.6L2.1 -17.4H-2.1Z' }, bot);
+      qp(body + 'M-2.3 -15.4H2.3M-0.8 -23.1V-24.2M0.8 -23.1V-24.2', bot);
+      el('circle', { 'class': 'limb-eye', cx: 0, cy: -19.4, r: 0.6 }, bot);
+      var head = el('g', { transform: 'translate(0 -24)' }, bot);
+      el('rect', { 'class': 'bot-shell', x: -4.1, y: -7.6, width: 8.2, height: 7.6, rx: 3.2 }, head);
+      qp('M-0.9 -7.6H0.9Q4.1 -7.6 4.1 -4.4V-3.2Q4.1 0 0.9 0H-0.9Q-4.1 0 -4.1 -3.2V-4.4Q-4.1 -7.6 -0.9 -7.6Z', head);
+      screen = el('g', {}, head);
+      el('rect', { 'class': 'limb-visor', x: -3.1, y: -6.5, width: 6.2, height: 5.2, rx: 2 }, screen);
+      eyes = makeFace(el('g', { transform: 'translate(0 -4.5)' }, screen), 1.35, 0.75, 'on-screen');
+      held = el('g', {}, g);                               // what it carries goes between its body and its near arm
+      front = el('g', {}, g);
+      arms[1] = limb(front);
+      hands[1] = el('circle', { 'class': 'limb-hand', r: 1.15 }, front);
+      function pose(o) {
+        var ph = o.x * 0.34, w = o.walk || 0, bob = w * Math.abs(Math.sin(ph)) * 0.5, at = 'translate(' + f(o.x) + ' -0.9)';
+        bot.setAttribute('transform', at); front.setAttribute('transform', at);
+        [0, 1].forEach(function (i) {                      // each foot swings forward while the other one stands
+          var a = ph + i * Math.PI, fx = w * -3 * Math.sin(a) + (1 - w) * (i ? 1.6 : -1.6), fy = -w * Math.max(0, -Math.cos(a) * o.dir) * 1.8;
+          legs[i](i ? 0.9 : -0.9, HIP + bob, fx, fy - 1.4, 6.1, -o.dir);
+          feet[i].setAttribute('transform', 'translate(' + f(fx) + ' ' + f(fy) + ') scale(' + o.dir + ' 1)');
+        });
+        var side = o.hx < 0 ? -1 : 1, far = o.far || (o.two ? [o.hx - 1.7, o.hy] : [-o.hx * 0.2 + Math.sin(ph) * 2.6 * w + 2.4, -11]);
+        var h0 = arms[0](-1, SHO, far[0], far[1], 5.9, o.two ? side : o.far ? (far[0] < 0 ? -1 : 1) : o.dir), h1 = arms[1](1, SHO, o.hx + (o.two ? 1.7 : 0), o.hy, 5.9, side);
+        [h0, h1].forEach(function (h, i) { hands[i].setAttribute('cx', f(h[0])); hands[i].setAttribute('cy', f(h[1])); });
+var v = visitor(o.at[0], o.at[1]), lx = v ? v.dx * 0.7 : o.look * 0.75, ly = v ? v.dy * 0.4 : o.up ? -0.5 : 0;
+        screen.setAttribute('transform', 'translate(' + f(lx) + ' ' + f(ly) + ')');
+        eyes(v ? 'happy' : o.mood, 0, 0, o.at[0]);
+      }
+      return { pose: pose, held: held };
+    }
+
+    /* the open house: a person passes the washing, a humanoid hangs it up */
+    var gHome = el('g', { 'class': 'st-mate ar-hri' }), HX = 558, LINE_Y = -33, BASE_X = 37;
+    var homeBot, homeCloth, homeHang = [], homeGive;
+    svg.insertBefore(gHome, gCar);
+    function cloth(k, parent) {                            // a shirt, a towel, a pair of trousers; the top edge hangs at 0,0
+      var d = ['M-1.8 0L-4.8 2L-3.7 4.4L-2.6 3.7V10H2.6V3.7L3.7 4.4L4.8 2L1.8 0Q0 1.5 -1.8 0Z', 'M-3.3 0H3.3V10.4H-3.3ZM-3.3 8.2H3.3', 'M-2.8 0H2.8L3.3 11H0.8L0 4L-0.8 11H-3.3Z'][k];
+      var g = el('g', {}, parent);
+      el('path', { 'class': 'cloth-base', d: d }, g);
+      el('path', { 'class': ['awning-wash', 'sign-wash', 'tactile-wash'][k] + ' cloth', d: d }, g);
+      qp(d, g);
+      return g;
+    }
+    function limb(parent) {                                // a robot limb: an outlined tube, with a round joint at the middle
+      var o = el('path', { 'class': 'limb-line' }, parent), c = el('path', { 'class': 'limb-shell' }, parent), q = el('circle', { 'class': 'limb-joint', r: 0.75 }, parent);
+      return function (x0, y0, x1, y1, seg, bend) {        // from, to, length of each half, which way the joint bends
+        var dx = x1 - x0, dy = y1 - y0, D = Math.hypot(dx, dy) || 0.1, m = Math.min(1, seg * 1.99 / D), h = Math.sqrt(Math.max(0, seg * seg - D * D * m * m / 4));
+        x1 = x0 + dx * m; y1 = y0 + dy * m;
+        var jx = (x0 + x1) / 2 - bend * dy / D * h, jy = (y0 + y1) / 2 + bend * dx / D * h, d = 'M' + f(x0) + ' ' + f(y0) + 'L' + f(jx) + ' ' + f(jy) + 'L' + f(x1) + ' ' + f(y1);
+        o.setAttribute('d', d); c.setAttribute('d', d); q.setAttribute('cx', f(jx)); q.setAttribute('cy', f(jy));
+        return [x1, y1];
+      };
+    }
+    (function () {
+      var g = el('g', { transform: 'translate(' + HX + ' 0)' }, gHome), W = 84, H = -42;
+      el('rect', { 'class': 'win-glow home-light', x: 0, y: H, width: W, height: -H }, g);
+      qp(qs(0, 0, 0, H, 0.4) + qs(W, 0, W, H, 0.4) + qs(-5, H, W / 2, -60, 0.5) + qs(W / 2, -60, W + 5, H, 0.5) + qs(-5, H, W + 5, H, 0.4) + qs(0, -0.4, W, -0.4, 0.3), g, 'pencil wall');
+      qp(qs(7, H - 2.4, W / 2, -57.4, 0.3) + qs(W / 2, -57.4, W - 7, H - 2.4, 0.3) + qe(W / 2, -49, 2.8, 2.8, 0.15) +                                  // roof edge, round attic window
+         qs(3.6, -38, 12, -38, 0.1) + qs(12, -38, 12, -31, 0.1) + qs(12, -31, 3.6, -31, 0.1) + qs(3.6, -31, 3.6, -38, 0.1) + qs(4.6, -32.4, 7.4, -36, 0.1) + qs(7.4, -36, 11, -32.4, 0.1), g, 'pencil soft');   // a picture
+      qp('M36 ' + LINE_Y + 'Q60 ' + (LINE_Y + 2) + ' ' + W + ' ' + LINE_Y, g);                                                                        // the line
+      qp(qs(36, LINE_Y, 36, H, 0.1), g, 'pencil soft');
+      el('text', { 'class': 'note-txt small', x: W / 2, y: -65, 'text-anchor': 'middle' }, g).textContent = 'home';
+      for (var k = 0; k < 3; k++) homeHang.push(cloth(k, g));
+      var p = el('g', { transform: 'translate(10 -0.5) scale(1.22)' }, g);
+      homeGive = human(p, 'noren-wash', true);
+      qp('M0 0L3.4 2L7.2 0.6', homeGive);
+      qp(qs(0, -16.4, 2.4, -12.8, 0.15) + qs(2.4, -12.8, 5.6, -12.4, 0.15), p);
+      el('path', { 'class': 'bed-wood', d: 'M17.6 -7H27.6L26.2 -0.6H19Z' }, g);                                                                       // the basket, between them
+      qp('M17.6 -7H27.6L26.2 -0.6H19ZM19 -7Q20.8 -10.2 23 -7.8Q25 -9.8 26.4 -7', g);
+      homeBot = humanoid(g);
+      homeCloth = [0, 1, 2].map(function (k2) { return cloth(k2, homeBot.held); });
+    })();
+    var HOME_T = 5.4, HOME_REST = 4;
+    function renderHome() {
+      var cyc = 3 * HOME_T + HOME_REST, tt = reduceMotion ? HOME_T + 3.3 : (t + 1.4) % cyc, k = Math.floor(tt / HOME_T), u = tt - k * HOME_T, rest = k > 2;
+      var slot = rest ? 50 : 74 - k * 12, GAP = 6.5, from = k ? 74 - (k - 1) * 12 - GAP : BASE_X, bx, hx, hy, walk = 0, carry = false, q;
+      function going(v) { return Math.min(1, 5 * v * (1 - v)); }
+      if (rest) {                                          // done: back to the person, and a small wave
+        k = 3; q = Math.min(1, u / 1.5); bx = 50 - GAP + (BASE_X - 50 + GAP) * smooth(q); walk = q < 1 ? going(q) : 0;
+        var hi = smooth((u - 1.5) / 0.4) * (1 - smooth((u - 3.3) / 0.5));
+        hx = -3 - 3.4 * hi + Math.sin(t * 9) * 1.2 * hi; hy = -11.5 - 16 * hi;
+      } else if (u < 1.3) { q = u / 1.3; bx = from + (BASE_X - from) * smooth(q); walk = from === BASE_X ? 0 : going(q); hx = -2.6; hy = -11.5; }
+      else if (u < 2.1) { q = smooth((u - 1.3) / 0.45); bx = BASE_X; hx = -2.6 - 6.4 * q; hy = -11.5 - 5 * q; carry = u > 1.8; }
+      else if (u < 3.9) { q = (u - 2.1) / 1.8; var e = smooth(q); bx = BASE_X + (slot - GAP - BASE_X) * e; walk = going(q); hx = -9 + 15 * smooth(q * 2); hy = -16.5 - 0.5 * q; carry = true; }
+      else {
+        var up = smooth((u - 3.9) / 0.6), down = smooth((u - 4.8) / 0.5); bx = slot - GAP; carry = u < 4.75;
+        hx = 6 + 0.5 * up - 3.6 * down; hy = -17 + (LINE_Y + 17.8) * up + 21 * down;
+      }
+      var back = rest || u < 2.1;
+      homeBot.pose({ x: bx, hx: hx, hy: hy, walk: walk, dir: back ? -1 : 1, two: carry || (!rest && u > 1.5 && u < 4.9), look: rest || u < 2.3 ? -0.9 : 0.9, up: !rest && u > 3.9 && u < 4.9,
+        at: [HX + bx, -28], mood: rest || (u > 1.2 && u < 2.3) || (u > 4.75) ? 'happy' : u > 3.7 ? 'busy' : 'calm' });
+      homeGive.face(rest || (u > 0.7 && u < 2.6) ? 'happy' : 'calm', 1, HX + 10, -25, 2);
+      homeCloth.forEach(function (c, i) {
+        show(c, i === k && !rest && (carry || (u > 0.7 && u < 2)));
+        if (i === k) c.setAttribute('transform', carry ? 'translate(' + f(bx + hx) + ' ' + f(hy - 0.9) + ') rotate(' + f(walk * Math.sin(bx * 0.68) * 4) + ')' : 'translate(23.5 ' + f(-13 - 4 * smooth((u - 0.7) / 0.7)) + ')');
+        if (i === k) c.setAttribute('opacity', carry ? 1 : smooth((u - 0.7) / 0.4).toFixed(2));
+      });
+      var fade = rest ? 1 - smooth((u - 2.9) / 1) : 1;    // the dry washing is put away, and it starts again
+      homeHang.forEach(function (c, i) {
+        show(c, i < k || (i === k && !rest && u >= 4.75));
+        c.setAttribute('opacity', fade.toFixed(2));
+        c.setAttribute('transform', 'translate(' + (74 - i * 12) + ' ' + (LINE_Y + 0.9) + ') rotate(' + f(reduceMotion ? 0 : Math.sin(t * 1.5 + i) * 2.4) + ')');
+      });
+      var give = rest ? (u > 1.6 && u < 3.3 ? 46 + Math.sin(t * 9) * 8 : 0) : 32 * smooth((u - 0.7) / 0.7) * (1 - smooth((u - 2) / 0.5));
+      homeGive.setAttribute('transform', 'translate(0 -16.4) rotate(' + f(32 - give) + ')');
+    }
+
+    /* the convenience store: a clerk serves a customer, a humanoid fills the shelves */
+    var gStore = el('g', { 'class': 'st-mate ar-hri' }), storeBot, storeHeld, storeGoods = [], storePay, storeScan, STORE_T = 3.9, STORE_REST = 3.6;
+    var SLOTS = [[80, -19.4], [71.5, -19.4], [63, -19.4], [80, -10.4], [71.5, -10.4], [63, -10.4]], GOODS = ['awning-wash', 'tree-wash', 'tactile-wash', 'sign-wash', 'awning-wash', 'tree-wash'];
+    svg.insertBefore(gStore, gCar);
+    function goods(k, parent) {                            // a box, bottles or a rice ball; its middle is at 0,0
+      var d = ['M-3.2 -2.2H3.2V2.2H-3.2ZM-3.2 -0.6H3.2', 'M-3 2.2V-0.8L-2.4 -1.6V-2.6H-1.2V-1.6L-0.6 -0.8V2.2ZM0.6 2.2V-0.8L1.2 -1.6V-2.6H2.4V-1.6L3 -0.8V2.2Z', 'M-2.8 2.2L-0.5 -2.2Q0 -2.7 0.5 -2.2L2.8 2.2ZM-1 2.2V0.2H1V2.2'][k % 3];
+      var g = el('g', {}, parent);
+      el('path', { 'class': 'cloth-base', d: d }, g); el('path', { 'class': GOODS[k] + ' cloth', d: d }, g); qp(d, g);
+      return g;
+    }
+    (function () {
+      var g = el('g', { transform: 'translate(668 0)' }, gStore), i, d = '';
+      el('rect', { 'class': 'win-glow home-light', x: 1, y: -35, width: 88, height: 35 }, g);
+      // a wall clock and a strip light at the back, the shelves on the right
+      qp(qe(30, -29, 2.4, 2.4, 0.1) + qs(30, -29, 30, -30.6, 0.05) + qs(30, -29, 31.2, -28.6, 0.05) + qs(38, -33, 54, -33, 0.1), g, 'pencil soft');
+      qp(qs(57.5, -31, 57.5, -0.4, 0.15) + qs(86, -31, 86, -0.4, 0.15), g);
+      [-26.2, -17.2, -8.2].forEach(function (y) { d += qs(57.5, y, 86, y, 0.1); });
+      qp(d, g);
+      for (i = 0; i < 3; i++) goods((i + 1) % 3, g).setAttribute('transform', 'translate(' + (63 + i * 8.5) + ' -28.4)');
+      for (i = 0; i < 3; i++) goods(3 + i, g).setAttribute('transform', 'translate(' + (63 + i * 8.5) + ' -2.6)');
+      storeGoods = SLOTS.map(function (q, k) { var c = goods(k, g); c.setAttribute('transform', 'translate(' + q[0] + ' ' + q[1] + ')'); return c; });
+      // the clerk behind the counter, the customer in front of it
+      var clerk = el('g', { transform: 'translate(9.5 -0.8) scale(1.1)' }, g);
+      storeScan = human(clerk, 'noren-wash'); qp('M0 0L2.8 2.6L6.2 2.2', storeScan);
+      el('path', { 'class': 'sign-wash cloth', d: 'M-3 -21.8Q0.2 -26.6 3.3 -21.8Z' }, clerk); qp('M-3 -21.8Q0.2 -26.6 3.3 -21.8H5', clerk);   // a cap
+      el('rect', { 'class': 'cloth-base', x: 5, y: -11.4, width: 15, height: 11 }, g);
+      el('rect', { 'class': 'sign-wash', x: 5, y: -8, width: 15, height: 3 }, g);
+      qp('M4 -11.4H21M5 -11.4V-0.4H20V-11.4M14.4 -11.4V-15.2H19V-11.4M15.4 -14H18', g);                     // the counter and the till
+      var buyer = el('g', { transform: 'translate(29 -0.6) scale(-1.1 1.1)' }, g);
+      storePay = human(buyer, 'tactile-wash', true); qp('M0 0L2.6 2.8L5.6 2.2', storePay);
+      qp(qs(0, -16.4, -1.6, -12.6, 0.1) + qs(-1.6, -12.6, -1.4, -9.4, 0.1) + 'M-3.4 -9.2H0.4V-4.6H-3.4Z', buyer);   // a shopping bag
+      el('path', { 'class': 'bed-wood', d: 'M37 -7H46.4V-0.5H37Z' }, g);
+      qp('M37 -7H46.4V-0.5H37ZM37 -4.8H46.4M37 -7L35.6 -9M46.4 -7L47.8 -9', g);                              // the delivery box it unpacks
+      var sc = el('g', { transform: 'scale(0.96)' }, g);
+      storeBot = humanoid(sc);
+      storeHeld = SLOTS.map(function (q, k) { return goods(k, storeBot.held); });
+    })();
+    function renderStore() {
+      var n = SLOTS.length, cyc = n * STORE_T + STORE_REST, tt = reduceMotion ? 3 * STORE_T + 2.95 : (t + 0.6) % cyc, k = Math.min(n, Math.floor(tt / STORE_T)), u = tt - k * STORE_T, rest = k === n, K = 1 / 0.96;
+      var PICK = 53, GAP = 7, sx = function (i) { return SLOTS[i][0] * K - GAP; }, bx, hx, hy, walk = 0, q, carry = false, back = rest || u < 1.8;
+      function going(v) { return Math.min(1, 5 * v * (1 - v)); }
+      if (rest || u < 1) { q = Math.min(1, u); bx = k ? sx(k - 1) + (PICK - sx(k - 1)) * smooth(q) : PICK; walk = k && q < 1 ? going(q) : 0; hx = -2.6; hy = -11.5; }
+      if (!rest && u >= 1) {
+        var ty = SLOTS[k][1] * K + 0.9;
+        if (u < 1.8) { q = smooth((u - 1) / 0.5); bx = PICK; hx = -2.6 - 6.2 * q; hy = -11.5 + 1 * q; carry = u > 1.5; }
+        else if (u < 2.9) { q = (u - 1.8) / 1.1; bx = PICK + (sx(k) - PICK) * smooth(q); walk = going(q) * Math.min(1, Math.abs(sx(k) - PICK) / 8); hx = -8.8 + 13.8 * smooth(q * 2); hy = -10.5 - 4.5 * smooth(q); carry = true; }
+        else { var put = smooth((u - 2.9) / 0.4), off = smooth((u - 3.4) / 0.45); bx = sx(k); hx = 5 + 2 * put - 4.4 * off; hy = -15 + (ty + 15) * put + (-11.5 - ty) * off; carry = u < 3.35; }
+      }
+      storeBot.pose({ x: bx, hx: hx, hy: hy, walk: walk, dir: back ? -1 : 1, two: carry, look: back ? -0.9 : 0.9, up: false,
+        at: [668 + bx * 0.96, -27], mood: rest || u > 3.4 ? 'happy' : carry ? 'busy' : 'calm' });
+      storeHeld.forEach(function (c, i) { show(c, i === k && carry); if (i === k && carry) c.setAttribute('transform', 'translate(' + f(bx + hx) + ' ' + f(hy - 0.9) + ') scale(' + K.toFixed(2) + ')'); });
+      var fade = rest ? 1 - smooth((u - 2.4) / 0.9) : 1;  // sold: the shelves empty, and it starts again
+      storeGoods.forEach(function (c, i) { show(c, i < k || (i === k && !rest && u >= 3.35)); c.setAttribute('opacity', fade.toFixed(2)); });
+      var deal = reduceMotion ? 0.5 : (t % 5) / 5;        // the customer pays, the clerk takes it
+      storePay.setAttribute('transform', 'translate(0 -16.4) rotate(' + f(30 - 42 * smooth(deal * 5) * (1 - smooth((deal - 0.5) * 5))) + ')');
+      storeScan.setAttribute('transform', 'translate(0 -16.4) rotate(' + f(12 - 24 * smooth((deal - 0.25) * 5) * (1 - smooth((deal - 0.7) * 5))) + ')');
+      storePay.face(deal > 0.15 && deal < 0.8 ? 'happy' : 'calm', -1, 697, -23, 3); storeScan.face(deal > 0.3 && deal < 0.9 ? 'happy' : 'calm', 1, 677, -24, 0.5);
+    }
+
+    /* the café terrace: a humanoid brings drinks to the two tables in turn */
+    var gCafe = el('g', { 'class': 'st-mate ar-hri', transform: 'translate(361 47) scale(0.8)' }), cafeBot, cafeTray;
+    svg.insertBefore(gCafe, gCar);
+    cafeBot = humanoid(gCafe);
+    cafeTray = el('g', {}, cafeBot.held);
+    el('path', { 'class': 'cloth-base', d: 'M-4.6 -0.9H4.6L3.8 0.3H-3.8ZM-2.8 -4.4H-0.6V-0.9H-2.8ZM0.8 -4.4H3V-0.9H0.8Z' }, cafeTray);
+    el('path', { 'class': 'awning-wash cloth', d: 'M-2.8 -3.4H-0.6V-0.9H-2.8ZM0.8 -3.4H3V-0.9H0.8Z' }, cafeTray);
+    qp('M-4.6 -0.9H4.6L3.8 0.3H-3.8ZM-2.8 -4.4H-0.6V-0.9H-2.8ZM0.8 -4.4H3V-0.9H0.8Z', cafeTray);
+    function renderCafe() {
+      var c = reduceMotion ? 0.3 : (t % 9) / 9, side = c < 0.5 ? -1 : 1, v = (c * 2) % 1, q = smooth(v / 0.22), from = -side * 3.5, bx = from + 7 * side * q, out = smooth((v - 0.24) / 0.14) * (1 - smooth((v - 0.8) / 0.14));
+      var turn = -side + 2 * side * smooth(v / 0.2), hx = turn * 4.6 + side * 3.6 * out, hy = -15.4 - 1.2 * out;
+      cafeBot.pose({ x: bx, hx: hx, hy: hy, walk: v < 0.22 ? Math.min(1, 5 * (v / 0.22) * (1 - v / 0.22)) : 0, dir: side, two: true, look: 0.9 * side, up: false, at: [361 + bx * 0.8, 25], mood: v > 0.24 && v < 0.94 ? 'happy' : 'calm' });
+      cafeTray.setAttribute('transform', 'translate(' + f(bx + hx) + ' ' + f(hy - 1.6) + ')');
+    }
+
     var gGarden = el('g', { 'class': 'st-garden ar-urban' });
     svg.insertBefore(gGarden, gCar);
     (function () {
@@ -1064,7 +1379,7 @@
     /* --- state --- */
     var ped = { x: IDLE.x, y: IDLE.y, vx: 0, vy: 0, tx: IDLE.x, ty: IDLE.y, heading: -Math.PI / 2 };
     var aim = null;                 // pointer position (for the small cross)
-    var car = null, bike = null, nextSpawn = 0.6, nextBike = 2.5;
+    var car = null, bike = null, nextSpawn = 0.6, nextBike = 1;
     var bot = { x: reduceMotion ? 668 : 900, v: BOT_V, roll: 0, wait: false, dy: 0, dyv: 0, sway: 0, swayV: 0 }, nextBot = 0, boilBot = 0;
     var t = 0, last = 0, raf = 0, running = !reduceMotion, visible = true;
     var curbSince = null, intent = false, waitStart = null, steppedOut = null, crossed = false, lastNote = '';
@@ -1111,6 +1426,7 @@
       ped.x += ped.vx * dt; ped.y += ped.vy * dt;
       for (var si = 0; si < SOLID.length; si++) goRound(SOLID[si][0], SOLID[si][1] - 10, SOLID[si][2], SOLID[si][3], dt);
       if (pole.shown !== false && gPole.style.display !== 'none') goRound(pole.x, pole.y - 4, 17, 12, dt);
+      if (mate.mode !== 'off') goRound(mate.x, mateY(mate.x) - 9, 13, 13, dt);
       if (sp > 12) ped.heading = Math.atan2(ped.vy, ped.vx);
 
       /* intent: standing at the curb for 0.4 s, or already in the road */
@@ -1180,7 +1496,8 @@
       }
       /* the cyclist rides along the near pavement, and waits for anyone (or the
          pole) crossing its path, the way people do in a shared space */
-      if (!bike && t >= nextBike) { bike = { x: -50, v: BIKE_V, ph: 0, waitT: 0 }; drawBike(); }
+      stepMate(dt);
+      if (!bike && t >= nextBike && mate.mode === 'off' && mate.next > t + 1) { bike = { x: -50, v: BIKE_V, ph: 0, waitT: 0 }; drawBike(); }
       if (bike) {
         var bf = bike.x + 34, lineY = bikeY(bike.x + 17) - 12;
         var pedAheadOfBike = ped.y > BOT && Math.abs(ped.y - lineY) < 26 && ped.x > bf - 8 && ped.x < bf + 54;
@@ -1338,7 +1655,7 @@
         if (gBot.style.display) gBot.style.display = '';
       } else if (gBot.style.display !== 'none') gBot.style.display = 'none';
       show(gazePath, gazeOn);
-      renderFly(); renderTaxi(); renderDrone(); renderCharge();
+      renderMate(); renderHome(); renderStore(); renderCafe(); renderFly(); renderTaxi(); renderDrone(); renderCharge();
       if (pole.mode === 'kerb' && !pole.at) walk = false;   // still on its way: not yet
       setPole(walk);
       renderPole();
